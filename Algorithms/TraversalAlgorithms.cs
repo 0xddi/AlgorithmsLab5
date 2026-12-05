@@ -197,9 +197,7 @@ public static class TraversalAlgorithms
     {
         int n = graph.Nodes.Count;
         var visited = new HashSet<Guid>();
-        var discovered = new HashSet<Guid> { start.Id };
-        var stack = new Stack<(Guid Node, Guid? ParentEdge)>();
-        stack.Push((start.Id, null));
+        var stack = new Stack<(GraphNode Node, List<(GraphNode Node, GraphEdge Edge)> Neighbors, int Next)>();
         var treeEdges = new HashSet<Guid>();
         var badges = new Dictionary<Guid, string>();
         var tags = new Dictionary<Guid, string> { [start.Id] = "S" };
@@ -219,53 +217,50 @@ public static class TraversalAlgorithms
             }
         });
 
-        while (stack.Count > 0)
+        void Visit(GraphNode node, GraphNode? parent = null, GraphEdge? parentEdge = null)
         {
-            var (u, parentEdge) = stack.Pop();
-            if (visited.Contains(u)) continue;
-
+            var u = node.Id;
+            stack.Push((node, Neighbors(graph, u, order), 0));
             visited.Add(u);
             result.Order.Add(u);
             badges[u] = $"#{result.Order.Count}";
-            if (parentEdge.HasValue) treeEdges.Add(parentEdge.Value);
+            if (parentEdge is not null) treeEdges.Add(parentEdge.Id);
 
-            var pushed = new List<GraphNode>();
-            var neighbors = Neighbors(graph, u, order);
-            // Push in reverse so the first neighbour by the selected ordering is on top.
-            for (int i = neighbors.Count - 1; i >= 0; i--)
-            {
-                var (v, edge) = neighbors[i];
-                if (visited.Contains(v.Id) || discovered.Contains(v.Id)) continue;
-                discovered.Add(v.Id);
-                stack.Push((v.Id, edge.Id));
-                pushed.Add(v);
-                badges[v.Id] = "в стеке";
-            }
-
-            var uNode = graph.FindNode(u)!;
-            var stackText = stack.Count == 0
-                ? "Стек пуст"
-                : "Стек (сверху): " + string.Join(", ", stack.Select(x => NodeLabel(graph, x.Node)));
+            var stackText = "Стек (сверху): " + string.Join(", ", stack.Select(x => x.Node.Label));
 
             result.Steps.Add(new AlgorithmStep
             {
-                Title = $"Посещаем {uNode.Label}",
-                Description = pushed.Count > 0
-                    ? $"Вершина {uNode.Label} посещена (номер {result.Order.Count}). В стек добавлены соседи: {string.Join(", ", pushed.Select(x => x.Label))}. Следующей будет обработана вершина на вершине стека."
-                    : $"Вершина {uNode.Label} посещена (номер {result.Order.Count}). Новых непосещённых соседей нет — алгоритм выполняет возврат по стеку.",
+                Title = $"Посещаем {node.Label}",
+                Description = parent is null
+                    ? $"Посещаем стартовую вершину {node.Label}. DFS проверяет её соседей в выбранном порядке."
+                    : $"Переходим в {node.Label} по ребру из {parent.Label}. Вершина добавлена в стек. Если непосещённых соседей нет, DFS возвращается к предыдущей вершине.",
                 Hint = stackText,
                 Metrics = $"Посещено: {visited.Count} / {n}",
                 Visual = new StepVisual
                 {
                     ActiveNodes = new HashSet<Guid> { u },
                     VisitedNodes = new HashSet<Guid>(visited),
-                    FrontierNodes = new HashSet<Guid>(stack.Select(x => x.Node)),
-                    ActiveEdges = new HashSet<Guid>(parentEdge.HasValue ? new[] { parentEdge.Value } : Array.Empty<Guid>()),
+                    FrontierNodes = new HashSet<Guid>(stack.Select(x => x.Node.Id)),
+                    ActiveEdges = new HashSet<Guid>(parentEdge is not null ? new[] { parentEdge.Id } : Array.Empty<Guid>()),
                     AcceptedEdges = new HashSet<Guid>(treeEdges),
                     NodeTags = new Dictionary<Guid, string>(tags),
                     NodeBadges = new Dictionary<Guid, string>(badges)
                 }
             });
+        }
+
+        Visit(start);
+        while (stack.TryPop(out var frame))
+        {
+            int next = frame.Next;
+            while (next < frame.Neighbors.Count && visited.Contains(frame.Neighbors[next].Node.Id))
+                next++;
+
+            if (next == frame.Neighbors.Count) continue;
+
+            var (neighbor, edge) = frame.Neighbors[next];
+            stack.Push((frame.Node, frame.Neighbors, next + 1));
+            Visit(neighbor, frame.Node, edge);
         }
 
         var unreachable = graph.Nodes.Where(x => !visited.Contains(x.Id)).ToList();

@@ -379,10 +379,6 @@ public sealed class GraphView : Control
                     StatusMessage?.Invoke($"Первая вершина: {node.Label}. Теперь кликните по второй вершине.");
                     InvalidateVisual();
                 }
-                else if (_pendingFrom.Value == node.Id)
-                {
-                    StatusMessage?.Invoke("Петли не поддерживаются — выберите другую вершину.");
-                }
                 else
                 {
                     var fromId = _pendingFrom.Value;
@@ -586,9 +582,9 @@ public sealed class GraphView : Control
     {
         if (!nodes.TryGetValue(edge.From, out var from) || !nodes.TryGetValue(edge.To, out var to))
             return null;
-        if (from.Id == to.Id) return null;
-
         var a = ToScreen(GetDisplayPosition(from));
+        if (from.Id == to.Id) return GetLoopGeometry(a);
+
         var b = ToScreen(GetDisplayPosition(to));
         double dx = b.X - a.X;
         double dy = b.Y - a.Y;
@@ -620,7 +616,38 @@ public sealed class GraphView : Control
         double arrowTrim = _model is { Directed: true } ? 9 : 0;
         var start = new Point(aa.X + ux * radius, aa.Y + uy * radius);
         var end = new Point(bb.X - ux * (radius + arrowTrim), bb.Y - uy * (radius + arrowTrim));
-        return new EdgeGeometry(start, end, nx, ny, offset, ux, uy);
+        return new EdgeGeometry(start, end, nx, ny, ux, uy);
+    }
+
+    private EdgeGeometry GetLoopGeometry(Point center)
+    {
+        double radius = ScreenRadius;
+        var start = new Point(center.X + radius * 0.7, center.Y - radius * 0.7);
+        var end = new Point(center.X + radius * 0.7, center.Y + radius * 0.7);
+        var firstControl = new Point(center.X + radius * 3.2, center.Y - radius * 1.75);
+        var secondControl = new Point(firstControl.X, center.Y + radius * 1.75);
+        var tangent = end - secondControl;
+        double length = Math.Sqrt(tangent.X * tangent.X + tangent.Y * tangent.Y);
+        double ux = tangent.X / length;
+        double uy = tangent.Y / length;
+        var curve = new StreamGeometry();
+        using (var path = curve.Open())
+        {
+            path.BeginFigure(start, false);
+            path.CubicBezierTo(firstControl, secondControl, end);
+            path.EndFigure(false);
+        }
+
+        var labelPosition = new Point(start.X * 0.25 + firstControl.X * 0.75 + 10, center.Y);
+        return new EdgeGeometry(start, end, -uy, ux, ux, uy, curve, labelPosition);
+    }
+
+    private static void DrawEdgeStroke(DrawingContext context, Pen pen, EdgeGeometry geometry)
+    {
+        if (geometry.Curve is { } curve)
+            context.DrawGeometry(null, pen, curve);
+        else
+            context.DrawLine(pen, geometry.Start, geometry.End);
     }
 
     private void DrawEdges(DrawingContext context, IReadOnlyDictionary<Guid, GraphNode> nodes)
@@ -700,12 +727,12 @@ public sealed class GraphView : Control
             {
                 var glowBrush = new SolidColorBrush(Color.FromArgb(42, color.R, color.G, color.B));
                 var glowPen = new Pen(glowBrush, width + 7, dash, PenLineCap.Round);
-                context.DrawLine(glowPen, g.Start, g.End);
+                DrawEdgeStroke(context, glowPen, g);
             }
 
             var brush = new SolidColorBrush(color);
             var pen = new Pen(brush, width, dash, PenLineCap.Round);
-            context.DrawLine(pen, g.Start, g.End);
+            DrawEdgeStroke(context, pen, g);
 
             if (_model.Directed && !isRejected)
             {
@@ -776,7 +803,7 @@ public sealed class GraphView : Control
         var ft = MakeText(text, _scale < 0.62 ? 8.5 : 9.5, new SolidColorBrush(textColor), UiTypeface, MonoTypeface);
         double chipW = ft.Width + 9;
         double chipH = ft.Height + 4;
-        var center = new Point((g.Start.X + g.End.X) / 2 - g.Nx * 13, (g.Start.Y + g.End.Y) / 2 - g.Ny * 13);
+        var center = g.LabelPosition ?? new Point((g.Start.X + g.End.X) / 2 - g.Nx * 13, (g.Start.Y + g.End.Y) / 2 - g.Ny * 13);
         var rect = new Rect(center.X - chipW / 2, center.Y - chipH / 2, chipW, chipH);
         var chipBrush = new SolidColorBrush(Color.FromArgb(232, 9, 16, 29));
         var chipPen = new Pen(new SolidColorBrush(Color.FromArgb(160, borderColor.R, borderColor.G, borderColor.B)), 1);
@@ -917,6 +944,14 @@ public sealed class GraphView : Control
         {
             var g = GetEdgeGeometry(edge, nodes);
             if (g is null) continue;
+            if (g.Value.Curve is { } curve)
+            {
+                if (curve.StrokeContains(new Pen(Brushes.Black, 14), screen)
+                    || g.Value.LabelPosition is { } label && new Rect(label.X - 9, label.Y - 9, 18, 18).Contains(screen))
+                    return edge;
+                continue;
+            }
+
             double distance = DistanceToSegment(screen, g.Value.Start, g.Value.End);
             if (distance < bestDistance)
             {
@@ -951,7 +986,8 @@ public sealed class GraphView : Control
         Point End,
         double Nx,
         double Ny,
-        double Offset,
         double Ux,
-        double Uy);
+        double Uy,
+        StreamGeometry? Curve = null,
+        Point? LabelPosition = null);
 }
