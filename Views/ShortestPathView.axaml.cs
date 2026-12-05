@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -228,7 +229,7 @@ public partial class ShortestPathView : UserControl
     private void ShowNotice(string message, bool error = false)
     {
         NoticeText.Text = message;
-        NoticeText.Foreground = new SolidColorBrush(Color.Parse(error ? "#F87171" : "#34D399"));
+        NoticeText.Foreground = (IBrush)Application.Current!.Resources[error ? "ErrorBrush" : "SuccessBrush"]!;
         NoticeText.IsVisible = true;
     }
 }

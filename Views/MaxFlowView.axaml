@@ -5,14 +5,14 @@
     <Grid RowDefinitions="Auto,*" Margin="18,12,18,14">
         <Border Classes="taskHeader">
             <Grid ColumnDefinitions="Auto,*,Auto">
-                <Border Classes="numberBadge" Background="#5B21B6" BorderBrush="#A78BFA">
+                <Border Classes="numberBadge">
                     <TextBlock Text="02" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
                 <StackPanel Grid.Column="1" Margin="14,0,16,0" Spacing="4">
                     <StackPanel Orientation="Horizontal" Spacing="10">
-                        <TextBlock Text="Максимальный поток" Classes="h1" FontSize="22" />
+                        <TextBlock Text="Максимальный поток" Classes="h1" FontSize="30" />
                         <Border Classes="pill" VerticalAlignment="Center">
-                            <TextBlock Text="Эдмондс–Карп" Classes="tiny" Foreground="#DDD2FF" />
+                            <TextBlock Text="Эдмондс–Карп" Classes="tiny" Foreground="{StaticResource TextMutedBrush}" />
                         </Border>
                     </StackPanel>
                     <TextBlock Classes="muted" TextWrapping="Wrap"
@@ -34,30 +34,30 @@
                 <Border Grid.Row="1" Classes="canvasCard" Margin="0,10,0,0">
                     <Grid>
                         <controls:GraphView x:Name="GraphCanvas" />
-                        <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12" Classes="hintPill" Background="#B80A1220">
+                        <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12" Classes="hintPill">
                             <StackPanel Orientation="Horizontal" Spacing="12">
                                 <StackPanel Orientation="Horizontal" Spacing="5">
-                                    <Border Width="9" Height="9" CornerRadius="5" Background="#34D399" VerticalAlignment="Center" />
-                                    <TextBlock Text="источник" Classes="tiny" />
+                                    <Border Width="9" Height="9" CornerRadius="5" Background="{StaticResource GraphAcceptedBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="источник" Classes="tiny onCanvas" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Spacing="5">
-                                    <Border Width="9" Height="9" CornerRadius="5" Background="#F87171" VerticalAlignment="Center" />
-                                    <TextBlock Text="сток" Classes="tiny" />
+                                    <Border Width="9" Height="9" CornerRadius="5" Background="{StaticResource GraphRejectedBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="сток" Classes="tiny onCanvas" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Spacing="5">
-                                    <Border Width="9" Height="9" CornerRadius="5" Background="#22D3EE" VerticalAlignment="Center" />
-                                    <TextBlock Text="дополняющий путь" Classes="tiny" />
+                                    <Border Width="9" Height="9" CornerRadius="5" Background="{StaticResource GraphPathBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="дополняющий путь" Classes="tiny onCanvas" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Spacing="5">
-                                    <Border Width="9" Height="9" CornerRadius="5" Background="#A78BFA" VerticalAlignment="Center" />
-                                    <TextBlock Text="обратная дуга" Classes="tiny" />
+                                    <Border Width="9" Height="9" CornerRadius="5" Background="{StaticResource GraphFrontierBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="обратная дуга" Classes="tiny onCanvas" />
                                 </StackPanel>
                             </StackPanel>
                         </Border>
                         <Border HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12" Classes="hintPill" MaxWidth="760">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock Text="●" Foreground="#A78BFA" VerticalAlignment="Center" />
-                                <TextBlock x:Name="CanvasHint" Text="Выберите источник и сток, затем постройте поток." Classes="tiny" TextWrapping="Wrap" />
+                                <TextBlock Text="●" Foreground="{StaticResource GraphActiveBrush}" VerticalAlignment="Center" />
+                                <TextBlock x:Name="CanvasHint" Text="Выберите источник и сток, затем постройте поток." Classes="tiny onCanvas" TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>
                     </Grid>
@@ -98,11 +98,11 @@
                                     <Button x:Name="SaveGraphButton" Classes="ghost small" Content="💾 Сохранить сеть" />
                                     <Button x:Name="LoadGraphButton" Classes="ghost small" Content="📂 Загрузить сеть" />
                                 </StackPanel>
-                                <Border Background="#0A1220" BorderBrush="#1E2C45" BorderThickness="1" CornerRadius="9" Padding="10,7">
+                                <Border Background="{StaticResource CanvasBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="9" Padding="10,7">
                                     <StackPanel Spacing="3">
-                                        <TextBlock Text="КАК ЧИТАТЬ МЕТКИ" Classes="tiny" Foreground="#7E93B5" />
+                                        <TextBlock Text="КАК ЧИТАТЬ МЕТКИ" Classes="tiny" Foreground="{StaticResource TextMutedBrush}" />
                                         <TextBlock Classes="muted" TextWrapping="Wrap" FontSize="11.5" LineHeight="17"
-                                                   Text="На каждой дуге показано «поток / пропускная способность». Зелёные дуги входят в текущий дополняющий путь, фиолетовые пунктирные — обратные дуги остаточной сети, красные — рёбра минимального разреза." />
+                                                   Text="На каждой дуге показано «поток / пропускная способность». Бирюзовые дуги входят в дополняющий путь. Янтарным пунктиром обозначены обратные дуги остаточной сети, красным — рёбра минимального разреза." />
                                     </StackPanel>
                                 </Border>
                                 <Expander Header="Как работает Эдмондс–Карп? (теория)" FontSize="12">
@@ -123,13 +123,13 @@
                         <Grid ColumnDefinitions="*,Auto">
                             <TextBlock Text="УПРАВЛЕНИЕ ДЕМОНСТРАЦИЕЙ" Classes="sectionTitle" VerticalAlignment="Center" />
                             <Border Grid.Column="1" Classes="pill" Padding="8,2">
-                                <TextBlock Text="анимация" Classes="tiny" Foreground="#DDD2FF" />
+                                <TextBlock Text="анимация" Classes="tiny" Foreground="{StaticResource TextMutedBrush}" />
                             </Border>
                         </Grid>
                         <controls:PlaybackBar x:Name="Playback" />
-                        <Border Background="#0A1220" BorderBrush="#1E2C45" BorderThickness="1" CornerRadius="9" Padding="10,7">
+                        <Border Background="{StaticResource CanvasBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="9" Padding="10,7">
                             <StackPanel Spacing="2">
-                                <TextBlock Text="РЕЗУЛЬТАТ" Classes="tiny" Foreground="#7E93B5" />
+                                <TextBlock Text="РЕЗУЛЬТАТ" Classes="tiny" Foreground="{StaticResource TextMutedBrush}" />
                                 <TextBlock x:Name="ResultText" Text="Постройте поток, чтобы увидеть значение." Classes="metric" TextWrapping="Wrap" FontSize="12.5" />
                             </StackPanel>
                         </Border>
