@@ -113,7 +113,7 @@ public static class GraphIO
         {
             if (!Guid.TryParse(edgeDto.From, out var from) || !Guid.TryParse(edgeDto.To, out var to))
                 continue;
-            if (from == to || model.FindNode(from) is null || model.FindNode(to) is null)
+            if (model.FindNode(from) is null || model.FindNode(to) is null)
                 continue;
 
             double weight = double.IsFinite(edgeDto.Weight) && edgeDto.Weight > 0 ? edgeDto.Weight : 1;
@@ -204,11 +204,16 @@ public static class GraphIO
         int width = rows.Max(r => r.Count);
         if (width < 1) throw new InvalidDataException("Не удалось прочитать строки матрицы.");
 
+        // Exported matrices have an empty corner and matching row and column labels.
+        bool hasLabeledHeader = rows[0].Count == rows.Count
+            && rows[0][0].Trim().Length == 0
+            && rows[0].Skip(1).Select(cell => cell.Trim()).SequenceEqual(
+                rows.Skip(1).Select(row => row[0].Trim()), StringComparer.OrdinalIgnoreCase);
         bool firstRowHasNumbers = rows[0].Any(cell => !string.IsNullOrWhiteSpace(cell) && TryNumber(cell, out _));
         List<string> labels = new();
         int dataStart = 0;
 
-        if (!firstRowHasNumbers)
+        if (hasLabeledHeader || !firstRowHasNumbers)
         {
             labels = rows[0].Select(x => x.Trim()).ToList();
             if (labels.Count > 0 && labels[0] == "") labels.RemoveAt(0);
@@ -224,7 +229,7 @@ public static class GraphIO
         if (dataRows.Count == 0) throw new InvalidDataException("В матрице нет строк с данными.");
 
         var rowLabels = dataRows.Select(r => r.Count > 0 ? r[0].Trim() : "").ToList();
-        bool hasRowLabels = rowLabels.Any(x => !TryNumber(x, out _));
+        bool hasRowLabels = hasLabeledHeader || rowLabels.Any(x => !TryNumber(x, out _));
         if (labels.Count == 0 && hasRowLabels)
             labels = rowLabels.Where(x => x.Length > 0).ToList();
         if (labels.Count == 0)
@@ -252,12 +257,6 @@ public static class GraphIO
                 if (value < 0) throw new InvalidDataException("Веса рёбер не могут быть отрицательными.");
                 matrix[i, j] = value;
             }
-        }
-
-        for (int i = 0; i < n; i++)
-        {
-            if (matrix[i, i] != 0)
-                throw new InvalidDataException("Петли (ненулевая диагональ) не поддерживаются редактором.");
         }
 
         if (!directed)
@@ -293,9 +292,8 @@ public static class GraphIO
 
         for (int i = 0; i < n; i++)
         {
-            for (int j = directed ? 0 : i + 1; j < n; j++)
+            for (int j = directed ? 0 : i; j < n; j++)
             {
-                if (i == j) continue;
                 double value = matrix[i, j];
                 if (value <= 0) continue;
                 model.AddEdge(model.Nodes[i].Id, model.Nodes[j].Id, value);

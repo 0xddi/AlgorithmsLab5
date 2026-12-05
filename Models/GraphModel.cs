@@ -78,7 +78,6 @@ public sealed class GraphModel
 
     public GraphEdge? AddEdge(Guid from, Guid to, double value, GraphValueKind? valueKind = null)
     {
-        if (from == to) return null;
         if (FindNode(from) is null || FindNode(to) is null) return null;
 
         bool duplicate = Directed
