@@ -86,6 +86,7 @@ public static class TraversalAlgorithms
             Title = "Инициализация BFS",
             Description = $"Обход в ширину начинается из вершины {start.Label}. Она помечена как обнаруженная и добавлена в очередь. BFS сначала посещает всех соседей старта, затем соседей их соседей — то есть движется «слоями».",
             Hint = $"Очередь: {start.Label}",
+            TraversalFrontier = queue.ToArray(),
             Metrics = $"Посещено: 0 / {n}",
             Visual = new StepVisual
             {
@@ -118,6 +119,7 @@ public static class TraversalAlgorithms
                 Title = $"Извлекаем {uNode.Label} из очереди",
                 Description = $"Вершина {uNode.Label} становится текущей и считается посещённой (порядковый номер {result.Order.Count}). Просматриваем её соседей и добавляем ещё не обнаруженные вершины в конец очереди.",
                 Hint = queue.Count == 0 ? "Очередь пуста" : "Очередь: " + string.Join(", ", queue.Select(x => NodeLabel(graph, x))),
+                TraversalFrontier = queue.ToArray(),
                 Metrics = $"Посещено: {visited.Count} / {n}",
                 Visual = current.Copy()
             });
@@ -145,6 +147,7 @@ public static class TraversalAlgorithms
                     Title = $"Найдена вершина {v.Label}",
                     Description = $"Из вершины {uNode.Label} по ребру {uNode.Label}—{v.Label} (вес {edge.Weight:0.##}) обнаружена новая вершина {v.Label}. Помещаем её в очередь. Ребро входит в дерево обхода.",
                     Hint = "Очередь: " + string.Join(", ", queue.Select(x => NodeLabel(graph, x))),
+                    TraversalFrontier = queue.ToArray(),
                     Metrics = $"Обнаружено: {discovered.Count} / {n}",
                     Visual = visual
                 });
@@ -180,7 +183,7 @@ public static class TraversalAlgorithms
         result.Steps.Add(new AlgorithmStep
         {
             Title = "Обход в ширину завершён",
-            Description = $"Очередь опустела. Итоговый порядок посещения: {result.OrderText}. Дерево обхода выделено зелёным; веса рёбер показаны на холсте.",
+            Description = $"Очередь опустела. Итоговый порядок посещения: {result.OrderText}. Рёбра дерева обхода подсвечены на графе.",
             Hint = "Готово",
             Metrics = $"Порядок: {result.OrderText}",
             Visual = new StepVisual
@@ -207,6 +210,7 @@ public static class TraversalAlgorithms
             Title = "Инициализация DFS",
             Description = $"Обход в глубину начинается из вершины {start.Label}. Она помещена в стек. DFS идёт как можно дальше по первому направлению, и только когда идти некуда — возвращается назад.",
             Hint = $"Стек: {start.Label}",
+            TraversalFrontier = new[] { start.Id },
             Metrics = $"Посещено: 0 / {n}",
             Visual = new StepVisual
             {
@@ -235,6 +239,7 @@ public static class TraversalAlgorithms
                     ? $"Посещаем стартовую вершину {node.Label}. DFS проверяет её соседей в выбранном порядке."
                     : $"Переходим в {node.Label} по ребру из {parent.Label}. Вершина добавлена в стек. Если непосещённых соседей нет, DFS возвращается к предыдущей вершине.",
                 Hint = stackText,
+                TraversalFrontier = stack.Select(frame => frame.Node.Id).ToArray(),
                 Metrics = $"Посещено: {visited.Count} / {n}",
                 Visual = new StepVisual
                 {
@@ -286,7 +291,7 @@ public static class TraversalAlgorithms
         result.Steps.Add(new AlgorithmStep
         {
             Title = "Обход в глубину завершён",
-            Description = $"Стек пуст. Итоговый порядок посещения: {result.OrderText}. Рёбра дерева DFS подсвечены зелёным.",
+            Description = $"Стек пуст. Итоговый порядок посещения: {result.OrderText}. Рёбра дерева обхода подсвечены на графе.",
             Hint = "Готово",
             Metrics = $"Порядок: {result.OrderText}",
             Visual = new StepVisual

@@ -35,21 +35,16 @@ public sealed class GraphView : Control
     private static readonly Typeface UiRegular = new("Inter", FontStyle.Normal, FontWeight.Normal);
     private static readonly Typeface MonoTypeface = new("Cascadia Mono", FontStyle.Normal, FontWeight.SemiBold);
 
-    private static readonly Color Cyan = Color.Parse("#22D3EE");
-    private static readonly Color CyanDark = Color.Parse("#0E7490");
-    private static readonly Color Green = Color.Parse("#34D399");
-    private static readonly Color GreenDark = Color.Parse("#115E59");
-    private static readonly Color Amber = Color.Parse("#FBBF24");
-    private static readonly Color AmberDark = Color.Parse("#78350F");
-    private static readonly Color Red = Color.Parse("#F87171");
-    private static readonly Color RedDark = Color.Parse("#3F1724");
-    private static readonly Color Violet = Color.Parse("#A78BFA");
-    private static readonly Color VioletDark = Color.Parse("#3B1D70");
-    private static readonly Color Slate = Color.Parse("#4A5F86");
-    private static readonly Color NodeFill = Color.Parse("#1A2942");
-    private static readonly Color NodeBorder = Color.Parse("#3D5378");
-    private static readonly Color TextMain = Color.Parse("#EEF5FF");
-    private static readonly Color TextMuted = Color.Parse("#93A6C6");
+    private static readonly Color PathColor = Color.Parse("#8DC9BD");
+    private static readonly Color AcceptedColor = Color.Parse("#5DB8A6");
+    private static readonly Color ActiveColor = Color.Parse("#CC785C");
+    private static readonly Color RejectedColor = Color.Parse("#E8827D");
+    private static readonly Color FrontierColor = Color.Parse("#E8A55A");
+    private static readonly Color EdgeColor = Color.Parse("#756E65");
+    private static readonly Color NodeFill = Color.Parse("#252320");
+    private static readonly Color NodeBorder = Color.Parse("#847D73");
+    private static readonly Color TextMain = Color.Parse("#FAF9F5");
+    private static readonly Color TextMuted = Color.Parse("#B9B5AB");
 
     private static readonly Cursor ArrowCursor = new(StandardCursorType.Arrow);
     private static readonly Cursor HandCursor = new(StandardCursorType.Hand);
@@ -521,7 +516,7 @@ public sealed class GraphView : Control
         EnsureViewport();
         if (Bounds.Width <= 1 || Bounds.Height <= 1) return;
 
-        DrawBackdrop(context);
+        context.DrawRectangle(Brushes.Transparent, null, new Rect(Bounds.Size));
         if (_model is null) return;
 
         var nodesById = _model.Nodes.ToDictionary(n => n.Id);
@@ -545,33 +540,6 @@ public sealed class GraphView : Control
     private Point ToScreen(Point world) => new(_offset.X + world.X * _scale, _offset.Y + world.Y * _scale);
     private Point ScreenToWorld(Point screen) => new((screen.X - _offset.X) / _scale, (screen.Y - _offset.Y) / _scale);
     private double ScreenRadius => Math.Clamp(NodeRadius * _scale, 13, 32);
-
-    private void DrawBackdrop(DrawingContext context)
-    {
-        var worldRect = new Rect(ToScreen(new Point(0, 0)), ToScreen(new Point(GraphModel.WorldWidth, GraphModel.WorldHeight)));
-        var glowA = new SolidColorBrush(Color.FromArgb(22, 34, 211, 238));
-        var glowB = new SolidColorBrush(Color.FromArgb(18, 129, 140, 248));
-        context.DrawEllipse(glowA, null, new Point(Bounds.Width * 0.12, Bounds.Height * 0.10), 280, 190);
-        context.DrawEllipse(glowB, null, new Point(Bounds.Width * 0.90, Bounds.Height * 0.92), 320, 220);
-
-        var gridPen = new Pen(new SolidColorBrush(Color.FromArgb(20, 160, 190, 230)), 1);
-        const double step = 50;
-        for (double x = 0; x <= GraphModel.WorldWidth + 0.1; x += step)
-        {
-            var a = ToScreen(new Point(x, 0));
-            var b = ToScreen(new Point(x, GraphModel.WorldHeight));
-            context.DrawLine(gridPen, a, b);
-        }
-        for (double y = 0; y <= GraphModel.WorldHeight + 0.1; y += step)
-        {
-            var a = ToScreen(new Point(0, y));
-            var b = ToScreen(new Point(GraphModel.WorldWidth, y));
-            context.DrawLine(gridPen, a, b);
-        }
-
-        var borderPen = new Pen(new SolidColorBrush(Color.FromArgb(90, 55, 80, 116)), 1);
-        context.DrawRectangle(null, borderPen, worldRect, 14, 14);
-    }
 
     private Point GetDisplayPosition(GraphNode node)
     {
@@ -676,27 +644,27 @@ public sealed class GraphView : Control
 
             if (isPath)
             {
-                color = Cyan;
+                color = PathColor;
                 width = 4.2;
                 glow = true;
                 if (isBack) dash = new DashStyle(new double[] { 4, 3 }, 0);
             }
             else if (isActive)
             {
-                color = Amber;
+                color = ActiveColor;
                 width = 3.6;
                 glow = true;
                 dash = new DashStyle(new double[] { 5, 3 }, _phase * 20 % 8);
             }
             else if (isBack)
             {
-                color = Violet;
+                color = FrontierColor;
                 width = 2.6;
                 dash = new DashStyle(new double[] { 3, 3 }, 0);
             }
             else if (isRejected)
             {
-                color = Red;
+                color = RejectedColor;
                 width = 2.4;
                 dash = new DashStyle(new double[] { 4, 3 }, 0);
             }
@@ -708,18 +676,18 @@ public sealed class GraphView : Control
             }
             else if (isAccepted)
             {
-                color = Green;
+                color = AcceptedColor;
                 width = 3.1;
                 glow = true;
             }
             else if (isPathNode)
             {
-                color = Color.Parse("#2B6C7C");
+                color = Color.Parse("#4D6B64");
                 width = 2.2;
             }
             else
             {
-                color = isHover ? Color.Parse("#6C86AD") : Slate;
+                color = isHover ? Color.Parse("#B9B5AB") : EdgeColor;
                 width = isHover ? 2.6 : 2.0;
             }
 
@@ -792,12 +760,12 @@ public sealed class GraphView : Control
         if (string.IsNullOrWhiteSpace(text) || _scale < 0.42) return;
 
         Color textColor = TextMain;
-        Color borderColor = Color.Parse("#3A4E70");
-        if (isPath) { textColor = Color.Parse("#C9F7FF"); borderColor = Cyan; }
-        else if (isActive) { textColor = Color.Parse("#FFF3C4"); borderColor = Amber; }
-        else if (isBack) { textColor = Color.Parse("#DDD2FF"); borderColor = Violet; }
-        else if (isRejected) { textColor = Color.Parse("#FFD1D1"); borderColor = Red; }
-        else if (isAccepted) { textColor = Color.Parse("#CFFCE8"); borderColor = Green; }
+        Color borderColor = Color.Parse("#68625B");
+        if (isPath) { textColor = Color.Parse("#CBE8E1"); borderColor = PathColor; }
+        else if (isActive) { textColor = Color.Parse("#FFCFBE"); borderColor = ActiveColor; }
+        else if (isBack) { textColor = Color.Parse("#F6D4AC"); borderColor = FrontierColor; }
+        else if (isRejected) { textColor = Color.Parse("#FFD1CE"); borderColor = RejectedColor; }
+        else if (isAccepted) { textColor = Color.Parse("#BDE4DA"); borderColor = AcceptedColor; }
         else if (isSelected) { textColor = Color.Parse("#FFFFFF"); borderColor = Color.Parse("#F8FAFC"); }
 
         var ft = MakeText(text, _scale < 0.62 ? 8.5 : 9.5, new SolidColorBrush(textColor), UiTypeface, MonoTypeface);
@@ -805,7 +773,7 @@ public sealed class GraphView : Control
         double chipH = ft.Height + 4;
         var center = g.LabelPosition ?? new Point((g.Start.X + g.End.X) / 2 - g.Nx * 13, (g.Start.Y + g.End.Y) / 2 - g.Ny * 13);
         var rect = new Rect(center.X - chipW / 2, center.Y - chipH / 2, chipW, chipH);
-        var chipBrush = new SolidColorBrush(Color.FromArgb(232, 9, 16, 29));
+        var chipBrush = new SolidColorBrush(Color.FromArgb(242, 24, 23, 21));
         var chipPen = new Pen(new SolidColorBrush(Color.FromArgb(160, borderColor.R, borderColor.G, borderColor.B)), 1);
         context.DrawRectangle(chipBrush, chipPen, rect, chipH / 2, chipH / 2);
         context.DrawText(ft, new Point(center.X - ft.Width / 2, center.Y - ft.Height / 2));
@@ -817,7 +785,7 @@ public sealed class GraphView : Control
         if (!nodes.TryGetValue(_pendingFrom.Value, out var from)) return;
         var a = ToScreen(GetDisplayPosition(from));
         var b = _pointerScreen;
-        var brush = new SolidColorBrush(Color.FromArgb(230, 251, 191, 36));
+        var brush = new SolidColorBrush(ActiveColor);
         var pen = new Pen(brush, 2.2, new DashStyle(new double[] { 5, 4 }, _phase * 24 % 9), PenLineCap.Round);
         context.DrawLine(pen, a, b);
         context.DrawEllipse(brush, null, b, 4, 4);
@@ -844,12 +812,12 @@ public sealed class GraphView : Control
             if (isActive || isPending)
             {
                 double pulse = radius + 5 + 4 * (0.5 + 0.5 * Math.Sin(_phase * 4.2 + node.Id.GetHashCode() % 10));
-                var pulseBrush = new SolidColorBrush(Color.FromArgb(150, 251, 191, 36));
+                var pulseBrush = new SolidColorBrush(Color.FromArgb(150, ActiveColor.R, ActiveColor.G, ActiveColor.B));
                 context.DrawEllipse(null, new Pen(pulseBrush, 1.8), center, pulse, pulse);
             }
             else if (isPath)
             {
-                var pathRing = new SolidColorBrush(Color.FromArgb(90, 34, 211, 238));
+                var pathRing = new SolidColorBrush(Color.FromArgb(90, PathColor.R, PathColor.G, PathColor.B));
                 context.DrawEllipse(null, new Pen(pathRing, 2), center, radius + 4, radius + 4);
             }
 
@@ -858,21 +826,17 @@ public sealed class GraphView : Control
 
             Color fill;
             Color border;
-            if (isPath) { fill = Color.Parse("#0B5564"); border = Cyan; }
-            else if (isActive) { fill = Color.Parse("#5B3B0B"); border = Amber; }
-            else if (isVisited) { fill = Color.Parse("#103E3B"); border = Green; }
-            else if (isFrontier) { fill = Color.Parse("#2A1A50"); border = Violet; }
-            else if (isHover) { fill = Color.Parse("#22344F"); border = Color.Parse("#5A739B"); }
+            if (isPath) { fill = Color.Parse("#31584E"); border = PathColor; }
+            else if (isActive) { fill = Color.Parse("#CC785C"); border = ActiveColor; }
+            else if (isVisited) { fill = Color.Parse("#2C4741"); border = AcceptedColor; }
+            else if (isFrontier) { fill = Color.Parse("#4B3826"); border = FrontierColor; }
+            else if (isHover) { fill = Color.Parse("#3A352F"); border = Color.Parse("#9B9082"); }
             else { fill = NodeFill; border = NodeBorder; }
 
             var fillBrush = new SolidColorBrush(fill);
             var borderBrush = new SolidColorBrush(border);
             var pen = new Pen(borderBrush, isSelected ? 2.8 : isPath || isActive ? 2.2 : 1.6);
             context.DrawEllipse(fillBrush, pen, center, radius, radius);
-
-            // inner highlight
-            var inner = new SolidColorBrush(Color.FromArgb(50, 255, 255, 255));
-            context.DrawEllipse(inner, null, new Point(center.X - radius * 0.22, center.Y - radius * 0.28), radius * 0.48, radius * 0.36);
 
             if (isSelected)
             {
@@ -883,7 +847,8 @@ public sealed class GraphView : Control
             double fontSize = Math.Clamp(15 * _scale, 9.5, 16);
             if (node.Label.Length > 2)
                 fontSize = Math.Max(8, Math.Min(fontSize, radius * 1.7 / (node.Label.Length * 0.62)));
-            var label = MakeText(node.Label, fontSize, new SolidColorBrush(TextMain), UiTypeface);
+            var labelColor = isActive && !isPath ? NodeFill : TextMain;
+            var label = MakeText(node.Label, fontSize, new SolidColorBrush(labelColor), UiTypeface);
             context.DrawText(label, new Point(center.X - label.Width / 2, center.Y - label.Height / 2));
 
             if (_visual is not null && _visual.NodeTags.TryGetValue(node.Id, out var tag))
@@ -896,7 +861,7 @@ public sealed class GraphView : Control
 
     private void DrawNodeTag(DrawingContext context, Point center, double radius, string tag)
     {
-        Color color = tag == "S" ? Green : tag == "T" ? Red : Violet;
+        Color color = tag == "S" ? AcceptedColor : tag == "T" ? RejectedColor : FrontierColor;
         var ft = MakeText(tag, 9.5, new SolidColorBrush(Color.FromArgb(255, 6, 15, 26)), UiTypeface);
         double w = Math.Max(17, ft.Width + 9);
         double h = 17;
@@ -909,11 +874,11 @@ public sealed class GraphView : Control
 
     private void DrawNodeBadge(DrawingContext context, Point center, double radius, string badge, Color borderColor, bool strong)
     {
-        var ft = MakeText(badge, 9, new SolidColorBrush(strong ? Color.Parse("#E6FEFF") : TextMuted), MonoTypeface);
+        var ft = MakeText(badge, 9, new SolidColorBrush(strong ? Color.Parse("#FAF9F5") : TextMuted), MonoTypeface);
         double w = ft.Width + 10;
         double h = 17;
         var rect = new Rect(center.X - w / 2, center.Y + radius + 8, w, h);
-        var brush = new SolidColorBrush(Color.FromArgb(235, 8, 14, 26));
+        var brush = new SolidColorBrush(Color.FromArgb(235, 24, 23, 21));
         var pen = new Pen(new SolidColorBrush(Color.FromArgb(strong ? (byte)220 : (byte)120, borderColor.R, borderColor.G, borderColor.B)), 1);
         context.DrawRectangle(brush, pen, rect, h / 2, h / 2);
         context.DrawText(ft, new Point(rect.Center.X - ft.Width / 2, rect.Center.Y - ft.Height / 2));

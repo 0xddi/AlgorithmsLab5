@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -24,6 +25,7 @@ public partial class GraphEditorView : UserControl
         InitializeComponent();
 
         _engine = new PlaybackEngine(ApplyStep);
+        _engine.Changed += OnPlaybackChanged;
         Playback.Attach(_engine);
 
         Toolbar.Attach(GraphCanvas, GraphValueKind.Weight, showDirected: true);
@@ -40,8 +42,6 @@ public partial class GraphEditorView : UserControl
         NeighborOrderBox.SelectionChanged += (_, _) => AutoRebuild();
         StartBox.SelectionChanged += (_, _) => AutoRebuild();
 
-        SaveGraphButton.Click += SaveGraph_Click;
-        LoadGraphButton.Click += LoadGraph_Click;
         ApplyMatrixButton.Click += (_, _) => ApplyMatrix();
         ImportCsvButton.Click += ImportCsv_Click;
         ExportCsvButton.Click += ExportCsv_Click;
@@ -79,7 +79,6 @@ public partial class GraphEditorView : UserControl
         _engine.Clear();
         RefreshSelectors();
         UpdateMatrix();
-        ResultText.Text = "Постройте обход, чтобы увидеть порядок посещения.";
         CanvasHint.Text = message;
         Journal.SetMessage("ℹ " + message);
         NoticeText.IsVisible = false;
@@ -108,7 +107,10 @@ public partial class GraphEditorView : UserControl
     private void UpdateMatrix()
     {
         if (GraphCanvas.Model is { } model)
+        {
             MatrixBox.Text = GraphIO.BuildAdjacencyCsv(model);
+            GraphSummary.Text = $"Вершины: {model.Nodes.Count} · Рёбра: {model.Edges.Count}";
+        }
     }
 
     private void BuildSteps()
@@ -118,7 +120,7 @@ public partial class GraphEditorView : UserControl
         {
             _engine.Clear();
             GraphCanvas.ClearVisual();
-            ResultText.Text = "Добавьте хотя бы одну вершину, чтобы построить обход.";
+            StepDescription.Text = "Добавьте хотя бы одну вершину или загрузите пример.";
             Journal.SetMessage("Добавьте вершины и рёбра на холсте или загрузите пример.");
             CanvasHint.Text = "Граф пуст.";
             return;
@@ -135,6 +137,7 @@ public partial class GraphEditorView : UserControl
         }
 
         var kind = AlgorithmBox.SelectedIndex == 1 ? TraversalKind.Dfs : TraversalKind.Bfs;
+        AlgorithmSubtitle.Text = kind == TraversalKind.Dfs ? "Обход в глубину · DFS" : "Обход в ширину · BFS";
         var order = NeighborOrderBox.SelectedIndex == 1 ? NeighborOrder.ByWeight : NeighborOrder.ByLabel;
         _result = TraversalAlgorithms.Build(model, option.Id, kind, order);
         if (_result.Steps.Count == 0)
@@ -152,6 +155,29 @@ public partial class GraphEditorView : UserControl
     {
         var step = _engine.Steps[index];
         GraphCanvas.SetVisual(step.Visual);
+        StepNumber.Text = $"Шаг {index + 1} из {_engine.Steps.Count}";
+        CurrentStepTitle.Text = step.Title;
+        StepDescription.Text = step.Description;
+        TraversalState.IsVisible = true;
+        RecentEmpty.IsVisible = false;
+
+        var previousFrontier = index > 0 ? _engine.Steps[index - 1].Visual.FrontierNodes : null;
+        var isDepthFirst = AlgorithmBox.SelectedIndex == 1;
+        FrontierTitle.Text = isDepthFirst ? "Стек" : "Очередь";
+        FrontierItems.ItemsSource = step.TraversalFrontier.Select((id, position) =>
+        {
+            bool isNew = previousFrontier?.Contains(id) != true;
+            string caption = position == 0 ? (isDepthFirst ? "Вершина стека" : "Следующая") : "";
+            if (isNew) caption = caption.Length > 0 ? caption + " · добавлена" : "Добавлена";
+            return new FrontierItem(NodeLabel(id), caption, position == 0, isNew);
+        }).ToArray();
+        FrontierEmpty.IsVisible = step.TraversalFrontier.Count == 0;
+        VisitedOrder.Text = step.Visual.VisitedNodes.Count == 0
+            ? "—"
+            : string.Join(" → ", _result!.Order.Where(step.Visual.VisitedNodes.Contains).Select(NodeLabel));
+        RecentSteps.ItemsSource = Enumerable.Range(Math.Max(0, index - 2), Math.Min(3, index + 1))
+            .Select(i => new RecentStep($"{i + 1:00}", _engine.Steps[i].Title, i == index))
+            .ToArray();
 
         var entries = new List<string>();
         for (int i = 0; i <= index; i++)
@@ -161,9 +187,29 @@ public partial class GraphEditorView : UserControl
         }
         Journal.SetEntries(entries);
 
-        if (!string.IsNullOrWhiteSpace(step.Hint)) CanvasHint.Text = step.Hint;
-        if (!string.IsNullOrWhiteSpace(step.Metrics)) ResultText.Text = step.Metrics;
+        CanvasHint.Text = step.Metrics;
     }
+
+    private string NodeLabel(Guid id) => GraphCanvas.Model?.FindNode(id)?.Label ?? "—";
+
+    private void OnPlaybackChanged()
+    {
+        if (_engine.HasSteps) return;
+        StepNumber.Text = "";
+        CurrentStepTitle.Text = "Постройте обход";
+        StepDescription.Text = "Выберите алгоритм и стартовую вершину, затем постройте обход.";
+        TraversalState.IsVisible = false;
+        FrontierItems.ItemsSource = null;
+        RecentSteps.ItemsSource = null;
+        RecentEmpty.IsVisible = true;
+    }
+
+    private sealed record FrontierItem(string Label, string Caption, bool IsFirst, bool IsNew)
+    {
+        public bool HasCaption => Caption.Length > 0;
+    }
+
+    private sealed record RecentStep(string Number, string Title, bool IsCurrent);
 
     private void OnGraphEdited(string message)
     {
@@ -172,13 +218,12 @@ public partial class GraphEditorView : UserControl
         GraphCanvas.ClearVisual();
         RefreshSelectors();
         UpdateMatrix();
-        ResultText.Text = "Изменения в графе сбросили предыдущий обход.";
         CanvasHint.Text = message + " · Постройте обход заново.";
         Journal.SetMessage($"✎ {message}. Постройте обход заново, чтобы увидеть актуальные шаги.");
         NoticeText.IsVisible = false;
     }
 
-    private async void SaveGraph_Click(object? sender, RoutedEventArgs e)
+    internal async Task SaveGraphAsync()
     {
         var model = GraphCanvas.Model;
         if (model is null || model.Nodes.Count == 0)
@@ -197,7 +242,7 @@ public partial class GraphEditorView : UserControl
         }
     }
 
-    private async void LoadGraph_Click(object? sender, RoutedEventArgs e)
+    internal async Task OpenGraphAsync()
     {
         try
         {
@@ -261,7 +306,7 @@ public partial class GraphEditorView : UserControl
     private void ShowNotice(string message, bool error = false)
     {
         NoticeText.Text = message;
-        NoticeText.Foreground = new SolidColorBrush(Color.Parse(error ? "#F87171" : "#34D399"));
+        NoticeText.Foreground = (IBrush)Application.Current!.Resources[error ? "ErrorBrush" : "SuccessBrush"]!;
         NoticeText.IsVisible = true;
     }
 }

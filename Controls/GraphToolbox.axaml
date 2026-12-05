@@ -34,8 +34,6 @@
                     ToolTip.Tip="Загрузить демонстрационный граф" />
             <Button x:Name="ClearButton" Classes="danger small" Content="Очистить" Margin="6,0,0,0"
                     ToolTip.Tip="Удалить все вершины и рёбра" />
-            <TextBlock Text="ЛКМ — выбрать/тащить · ПКМ-режимы сверху · Del — удалить · Esc — отмена"
-                       Classes="tiny" VerticalAlignment="Center" Margin="12,0,0,0" />
         </WrapPanel>
     </Grid>
 </UserControl>

@@ -66,7 +66,7 @@ public partial class PlaybackBar : UserControl
             BackButton.IsEnabled = hasSteps && index > 0;
             ForwardButton.IsEnabled = hasSteps && index < steps.Count - 1;
             PlayButton.IsEnabled = hasSteps;
-            PlayButton.Content = _engine.IsPlaying ? "⏸ Пауза" : "▶ Пуск";
+            PlayButton.Content = _engine.IsPlaying ? "Пауза" : "Пуск";
             ProgressSlider.IsEnabled = hasSteps && steps.Count > 1;
             ProgressSlider.Maximum = Math.Max(0, steps.Count - 1);
             ProgressSlider.Value = Math.Clamp(index, 0, Math.Max(0, steps.Count - 1));

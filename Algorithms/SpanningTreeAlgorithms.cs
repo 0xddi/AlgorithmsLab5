@@ -203,7 +203,7 @@ public static class SpanningTreeAlgorithms
         result.Steps.Add(new AlgorithmStep
         {
             Title = "Краскал завершён",
-            Description = finalText + " Выбранные рёбра выделены зелёным.",
+            Description = finalText + " Выбранные рёбра подсвечены на графе.",
             Hint = "Готово",
             Metrics = $"Суммарный вес: {total:0.##} · рёбер: {treeEdges.Count} · компонент: {result.Components}",
             Visual = finalVisual,
