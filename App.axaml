@@ -4,25 +4,43 @@
              x:Class="GraphLab.App"
              RequestedThemeVariant="Light">
     <Application.Resources>
-        <SolidColorBrush x:Key="CanvasBrush" Color="#FAF9F5" />
-        <SolidColorBrush x:Key="CardBrush" Color="#F5F0E8" />
-        <SolidColorBrush x:Key="SurfaceBrush" Color="#EFE9DE" />
-        <SolidColorBrush x:Key="LineBrush" Color="#E6DFD8" />
-        <SolidColorBrush x:Key="TextPrimaryBrush" Color="#141413" />
-        <SolidColorBrush x:Key="TextMutedBrush" Color="#6C6A64" />
-        <SolidColorBrush x:Key="AccentBrush" Color="#A9583E" />
-        <SolidColorBrush x:Key="CanvasDarkBrush" Color="#181715" />
-        <SolidColorBrush x:Key="CanvasPanelBrush" Color="#252320" />
-        <SolidColorBrush x:Key="CanvasLineBrush" Color="#45423D" />
-        <SolidColorBrush x:Key="OnCanvasBrush" Color="#FAF9F5" />
-        <SolidColorBrush x:Key="OnCanvasMutedBrush" Color="#B9B5AB" />
-        <SolidColorBrush x:Key="GraphActiveBrush" Color="#CC785C" />
-        <SolidColorBrush x:Key="GraphPathBrush" Color="#8DC9BD" />
-        <SolidColorBrush x:Key="GraphAcceptedBrush" Color="#5DB8A6" />
-        <SolidColorBrush x:Key="GraphRejectedBrush" Color="#E8827D" />
-        <SolidColorBrush x:Key="GraphFrontierBrush" Color="#E8A55A" />
-        <SolidColorBrush x:Key="ErrorBrush" Color="#A32E2E" />
-        <SolidColorBrush x:Key="SuccessBrush" Color="#33684C" />
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="CanvasBrush" Color="#F7F6F2" />
+                    <SolidColorBrush x:Key="CardBrush" Color="#FFFDF9" />
+                    <SolidColorBrush x:Key="SurfaceBrush" Color="#F0ECE5" />
+                    <SolidColorBrush x:Key="LineBrush" Color="#E4DFD7" />
+                    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#242220" />
+                    <SolidColorBrush x:Key="TextMutedBrush" Color="#625E58" />
+                    <SolidColorBrush x:Key="AccentTextBrush" Color="#914930" />
+                    <SolidColorBrush x:Key="AccentBrush" Color="#A9583E" />
+                    <SolidColorBrush x:Key="ErrorBrush" Color="#A32E2E" />
+                    <SolidColorBrush x:Key="SuccessBrush" Color="#33684C" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="CanvasBrush" Color="#1B1C20" />
+                    <SolidColorBrush x:Key="CardBrush" Color="#24262B" />
+                    <SolidColorBrush x:Key="SurfaceBrush" Color="#32353D" />
+                    <SolidColorBrush x:Key="LineBrush" Color="#3D4049" />
+                    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F3F1ED" />
+                    <SolidColorBrush x:Key="TextMutedBrush" Color="#B8BBC6" />
+                    <SolidColorBrush x:Key="AccentTextBrush" Color="#F2A68C" />
+                    <SolidColorBrush x:Key="AccentBrush" Color="#A9583E" />
+                    <SolidColorBrush x:Key="ErrorBrush" Color="#FFB0AD" />
+                    <SolidColorBrush x:Key="SuccessBrush" Color="#9FD5B1" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+            <SolidColorBrush x:Key="CanvasDarkBrush" Color="#181715" />
+            <SolidColorBrush x:Key="CanvasPanelBrush" Color="#252320" />
+            <SolidColorBrush x:Key="CanvasLineBrush" Color="#45423D" />
+            <SolidColorBrush x:Key="OnCanvasMutedBrush" Color="#B9B5AB" />
+            <SolidColorBrush x:Key="GraphActiveBrush" Color="#CC785C" />
+            <SolidColorBrush x:Key="GraphPathBrush" Color="#8DC9BD" />
+            <SolidColorBrush x:Key="GraphAcceptedBrush" Color="#5DB8A6" />
+            <SolidColorBrush x:Key="GraphRejectedBrush" Color="#E8827D" />
+            <SolidColorBrush x:Key="GraphFrontierBrush" Color="#E8A55A" />
+        </ResourceDictionary>
     </Application.Resources>
 
     <Application.Styles>
@@ -38,19 +56,24 @@
             <Setter Property="FontSize" Value="14" />
         </Style>
         <Style Selector="TextBlock.muted">
-            <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
         </Style>
         <Style Selector="TextBlock.accent">
-            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+        </Style>
+        <Style Selector="TextBlock.noticeError">
+            <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
+        </Style>
+        <Style Selector="TextBlock.noticeSuccess">
+            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
         </Style>
         <Style Selector="TextBlock.mono">
             <Setter Property="FontFamily" Value="Cascadia Mono,Consolas,monospace" />
         </Style>
         <Style Selector="TextBlock.h1">
-            <Setter Property="FontFamily" Value="Georgia,Cambria,serif" />
-            <Setter Property="FontSize" Value="36" />
-            <Setter Property="FontWeight" Value="Normal" />
-            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+            <Setter Property="FontSize" Value="26" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
         </Style>
         <Style Selector="TextBlock.h2">
             <Setter Property="FontSize" Value="17" />
@@ -59,11 +82,11 @@
         <Style Selector="TextBlock.sectionTitle">
             <Setter Property="FontSize" Value="12" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
         </Style>
         <Style Selector="TextBlock.tiny">
             <Setter Property="FontSize" Value="12" />
-            <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
         </Style>
         <Style Selector="TextBlock.metric">
             <Setter Property="FontSize" Value="15" />
@@ -75,79 +98,66 @@
             <Setter Property="Margin" Value="0,0,0,9" />
         </Style>
         <Style Selector="TextBlock.onCanvas">
-            <Setter Property="Foreground" Value="{StaticResource OnCanvasBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource OnCanvasBrush}" />
         </Style>
         <Style Selector="TextBlock.tiny.onCanvas">
-            <Setter Property="Foreground" Value="{StaticResource OnCanvasMutedBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource OnCanvasMutedBrush}" />
         </Style>
-        <Style Selector="Border.card, Border.taskHeader">
-            <Setter Property="Background" Value="{StaticResource CardBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="CornerRadius" Value="10" />
             <Setter Property="Padding" Value="14" />
         </Style>
         <Style Selector="Border.canvasCard">
-            <Setter Property="Background" Value="{StaticResource CanvasDarkBrush}" />
-            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Background" Value="{DynamicResource CanvasDarkBrush}" />
+            <Setter Property="CornerRadius" Value="10" />
             <Setter Property="ClipToBounds" Value="True" />
-        </Style>
-        <Style Selector="Border.numberBadge">
-            <Setter Property="Width" Value="43" />
-            <Setter Property="Height" Value="43" />
-            <Setter Property="CornerRadius" Value="8" />
-            <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
-            <Setter Property="HorizontalAlignment" Value="Center" />
-            <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
         <Style Selector="Border.pill">
             <Setter Property="CornerRadius" Value="999" />
-            <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
             <Setter Property="Padding" Value="10,4" />
         </Style>
         <Style Selector="Border.hintPill">
             <Setter Property="CornerRadius" Value="8" />
-            <Setter Property="Background" Value="{StaticResource CanvasPanelBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource CanvasLineBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CanvasPanelBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CanvasLineBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Padding" Value="10,5" />
         </Style>
-        <Style Selector="Border.separator">
-            <Setter Property="Background" Value="{StaticResource LineBrush}" />
-            <Setter Property="Width" Value="1" />
-            <Setter Property="Margin" Value="8,4" />
-        </Style>
         <Style Selector="Border.frontierItem">
-            <Setter Property="Background" Value="{StaticResource CanvasBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CanvasBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
         </Style>
         <Style Selector="Border.frontierItem.first">
-            <Setter Property="BorderBrush" Value="{StaticResource TextMutedBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource TextMutedBrush}" />
         </Style>
         <Style Selector="Border.frontierItem.added">
-            <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
         </Style>
         <Style Selector="Border.recentStep.current">
-            <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
         </Style>
         <Style Selector="Button">
-            <Setter Property="Background" Value="{StaticResource CanvasBrush}" />
-            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CanvasBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="8" />
             <Setter Property="Padding" Value="12,7" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
         <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
-            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
         </Style>
         <Style Selector="Button.primary">
-            <Setter Property="Background" Value="{StaticResource AccentBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
             <Setter Property="Foreground" Value="White" />
         </Style>
         <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
@@ -156,14 +166,14 @@
             <Setter Property="BorderBrush" Value="#90472F" />
         </Style>
         <Style Selector="Button.danger">
-            <Setter Property="Foreground" Value="{StaticResource ErrorBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
         </Style>
         <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Foreground" Value="{StaticResource ErrorBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
         </Style>
         <Style Selector="Button.icon">
-            <Setter Property="Width" Value="38" />
-            <Setter Property="Height" Value="34" />
+            <Setter Property="Width" Value="36" />
+            <Setter Property="Height" Value="32" />
             <Setter Property="Padding" Value="0" />
             <Setter Property="FontSize" Value="14" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -174,9 +184,9 @@
             <Setter Property="FontSize" Value="12" />
         </Style>
         <Style Selector="ToggleButton.mode">
-            <Setter Property="Background" Value="{StaticResource CanvasBrush}" />
-            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CanvasBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="8" />
             <Setter Property="Padding" Value="10,6" />
@@ -184,36 +194,14 @@
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
         <Style Selector="ToggleButton.mode:checked /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
-            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
         </Style>
         <Style Selector="TextBox, ComboBox, NumericUpDown">
-            <Setter Property="Background" Value="{StaticResource CanvasBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CanvasBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
             <Setter Property="CornerRadius" Value="8" />
-        </Style>
-        <Style Selector="controls|GraphToolbox.onCanvas Button, controls|GraphToolbox.onCanvas ToggleButton.mode, controls|GraphToolbox.onCanvas ComboBox, controls|GraphToolbox.onCanvas NumericUpDown, controls|GraphToolbox.onCanvas TextBox">
-            <Setter Property="Background" Value="{StaticResource CanvasPanelBrush}" />
-            <Setter Property="Foreground" Value="{StaticResource OnCanvasBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource CanvasLineBrush}" />
-        </Style>
-        <Style Selector="controls|GraphToolbox.onCanvas Button:pointerover /template/ ContentPresenter#PART_ContentPresenter, controls|GraphToolbox.onCanvas ToggleButton.mode:pointerover /template/ ContentPresenter#PART_ContentPresenter, controls|GraphToolbox.onCanvas ToggleButton.mode:checked /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource CanvasLineBrush}" />
-            <Setter Property="Foreground" Value="{StaticResource OnCanvasBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource CanvasLineBrush}" />
-        </Style>
-        <Style Selector="controls|GraphToolbox.onCanvas TextBlock.muted">
-            <Setter Property="Foreground" Value="{StaticResource OnCanvasMutedBrush}" />
-        </Style>
-        <Style Selector="controls|GraphToolbox.onCanvas CheckBox">
-            <Setter Property="Foreground" Value="{StaticResource OnCanvasMutedBrush}" />
-        </Style>
-        <Style Selector="controls|GraphToolbox.onCanvas Border.separator">
-            <Setter Property="Background" Value="{StaticResource CanvasLineBrush}" />
-        </Style>
-        <Style Selector="controls|GraphToolbox.onCanvas ComboBoxItem">
-            <Setter Property="Foreground" Value="{StaticResource OnCanvasBrush}" />
         </Style>
         <Style Selector="TabControl">
             <Setter Property="Background" Value="Transparent" />
@@ -223,7 +211,7 @@
         <Style Selector="TabItem">
             <Setter Property="FontSize" Value="14" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
             <Setter Property="Padding" Value="12,7" />
             <Setter Property="Margin" Value="0,0,3,0" />
             <Setter Property="MinHeight" Value="36" />
@@ -231,20 +219,20 @@
             <Setter Property="VerticalContentAlignment" Value="Stretch" />
         </Style>
         <Style Selector="TabItem:selected">
-            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
         </Style>
         <Style Selector="TabItem /template/ Border#PART_LayoutRoot">
             <Setter Property="CornerRadius" Value="8" />
         </Style>
         <Style Selector="TabItem:selected /template/ Border#PART_LayoutRoot">
-            <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
         </Style>
         <Style Selector="TabItem:selected /template/ Border#PART_SelectedPipe">
             <Setter Property="Background" Value="Transparent" />
         </Style>
         <Style Selector="TabControl.detailsTabs TabItem">
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="MinHeight" Value="29" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="MinHeight" Value="32" />
             <Setter Property="Padding" Value="7,3" />
             <Setter Property="Margin" Value="0,0,1,0" />
         </Style>

@@ -74,7 +74,7 @@ public static class ShortestPathAlgorithms
                     {
                         A = node.Label,
                         B = DistText(d),
-                        C = prev.TryGetValue(node.Id, out var p) ? Label(p.Node) : "—",
+                        C = prev.TryGetValue(node.Id, out var p) ? Label(p.Node) : "-",
                         D = status
                     };
                 }).ToList();
@@ -83,7 +83,7 @@ public static class ShortestPathAlgorithms
         result.Steps.Add(new AlgorithmStep
         {
             Title = "Инициализация Дейкстры",
-            Description = $"Ищем кратчайший путь из {start.Label} в {target.Label}. Расстояние до старта равно 0, до остальных вершин — бесконечности. На каждом шаге выбираем необработанную вершину с минимальной текущей оценкой и ослабляем её рёбра.",
+            Description = $"Ищем кратчайший путь из {start.Label} в {target.Label}. Расстояние до старта равно 0, до остальных вершин - бесконечности. На каждом шаге выбираем необработанную вершину с минимальной текущей оценкой и ослабляем её рёбра.",
             Hint = $"d({start.Label}) = 0",
             Metrics = $"Кратчайшее расстояние: пока не найдено",
             Visual = new StepVisual
@@ -135,7 +135,7 @@ public static class ShortestPathAlgorithms
             {
                 Title = isTarget ? $"Цель {uNode.Label} достигнута" : $"Выбрана вершина {uNode.Label}",
                 Description = isTarget
-                    ? $"Вершина {uNode.Label} имеет минимальную оценку d = {dist[u]:0.##} среди всех незафиксированных. Так как все веса неотрицательны, короче путь до неё уже не станет — цель достигнута."
+                    ? $"Вершина {uNode.Label} имеет минимальную оценку d = {dist[u]:0.##} среди всех незафиксированных. Так как все веса неотрицательны, короче путь до неё уже не станет - цель достигнута."
                     : $"Среди незафиксированных вершин минимальную оценку имеет {uNode.Label}: d = {dist[u]:0.##}. Фиксируем это расстояние и ослабляем все исходящие из неё рёбра.",
                 Hint = isTarget ? "Путь найден, восстанавливаем маршрут" : $"Текущая вершина: {uNode.Label}",
                 Metrics = isTarget ? $"d({uNode.Label}) = {dist[u]:0.##}" : $"Текущая вершина: {uNode.Label}",
@@ -185,8 +185,8 @@ public static class ShortestPathAlgorithms
                 {
                     Title = improved ? $"Улучшение d({v.Label})" : $"Без изменений для {v.Label}",
                     Description = improved
-                        ? $"Ребро {uNode.Label}—{v.Label} (вес {edge.Weight:0.##}): d({uNode.Label}) + {edge.Weight:0.##} = {candidate:0.##} < {DistText(old)}. Обновляем расстояние до {v.Label} и запоминаем предыдущую вершину {uNode.Label}."
-                        : $"Ребро {uNode.Label}—{v.Label} (вес {edge.Weight:0.##}): новый вариант {candidate:0.##} не меньше уже известного {DistText(old)}. Расстояние не меняется.",
+                        ? $"Ребро {uNode.Label}-{v.Label} (вес {edge.Weight:0.##}): d({uNode.Label}) + {edge.Weight:0.##} = {candidate:0.##} < {DistText(old)}. Обновляем расстояние до {v.Label} и запоминаем предыдущую вершину {uNode.Label}."
+                        : $"Ребро {uNode.Label}-{v.Label} (вес {edge.Weight:0.##}): новый вариант {candidate:0.##} не меньше уже известного {DistText(old)}. Расстояние не меняется.",
                     Hint = improved ? $"d({v.Label}) = {dist[v.Id]:0.##}" : $"d({v.Label}) остаётся {DistText(dist[v.Id])}",
                     Metrics = $"Текущая вершина: {uNode.Label} · обработано {finalized.Count} / {n}",
                     Visual = visual,

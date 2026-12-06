@@ -5,7 +5,6 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Avalonia.Media;
 using GraphLab.Algorithms;
 using GraphLab.Controls;
 using GraphLab.Models;
@@ -43,6 +42,8 @@ public partial class GraphEditorView : UserControl
         StartBox.SelectionChanged += (_, _) => AutoRebuild();
 
         ApplyMatrixButton.Click += (_, _) => ApplyMatrix();
+        OpenGraphButton.Click += async (_, _) => await OpenGraphAsync();
+        SaveGraphButton.Click += async (_, _) => await SaveGraphAsync();
         ImportCsvButton.Click += ImportCsv_Click;
         ExportCsvButton.Click += ExportCsv_Click;
 
@@ -173,7 +174,7 @@ public partial class GraphEditorView : UserControl
         }).ToArray();
         FrontierEmpty.IsVisible = step.TraversalFrontier.Count == 0;
         VisitedOrder.Text = step.Visual.VisitedNodes.Count == 0
-            ? "—"
+            ? "-"
             : string.Join(" → ", _result!.Order.Where(step.Visual.VisitedNodes.Contains).Select(NodeLabel));
         RecentSteps.ItemsSource = Enumerable.Range(Math.Max(0, index - 2), Math.Min(3, index + 1))
             .Select(i => new RecentStep($"{i + 1:00}", _engine.Steps[i].Title, i == index))
@@ -190,7 +191,7 @@ public partial class GraphEditorView : UserControl
         CanvasHint.Text = step.Metrics;
     }
 
-    private string NodeLabel(Guid id) => GraphCanvas.Model?.FindNode(id)?.Label ?? "—";
+    private string NodeLabel(Guid id) => GraphCanvas.Model?.FindNode(id)?.Label ?? "-";
 
     private void OnPlaybackChanged()
     {
@@ -223,7 +224,7 @@ public partial class GraphEditorView : UserControl
         NoticeText.IsVisible = false;
     }
 
-    internal async Task SaveGraphAsync()
+    private async Task SaveGraphAsync()
     {
         var model = GraphCanvas.Model;
         if (model is null || model.Nodes.Count == 0)
@@ -247,7 +248,7 @@ public partial class GraphEditorView : UserControl
         }
     }
 
-    internal async Task OpenGraphAsync()
+    private async Task OpenGraphAsync()
     {
         try
         {
@@ -312,7 +313,8 @@ public partial class GraphEditorView : UserControl
     private void ShowNotice(string message, bool error = false)
     {
         NoticeText.Text = message;
-        NoticeText.Foreground = (IBrush)Application.Current!.Resources[error ? "ErrorBrush" : "SuccessBrush"]!;
+        NoticeText.Classes.Set("noticeError", error);
+        NoticeText.Classes.Set("noticeSuccess", !error);
         NoticeText.IsVisible = true;
     }
 }

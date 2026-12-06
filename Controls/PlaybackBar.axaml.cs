@@ -70,7 +70,7 @@ public partial class PlaybackBar : UserControl
             ProgressSlider.IsEnabled = hasSteps && steps.Count > 1;
             ProgressSlider.Maximum = Math.Max(0, steps.Count - 1);
             ProgressSlider.Value = Math.Clamp(index, 0, Math.Max(0, steps.Count - 1));
-            PositionText.Text = hasSteps ? $"{Math.Max(1, index + 1)} / {steps.Count}" : "— / —";
+            PositionText.Text = hasSteps ? $"{Math.Max(1, index + 1)} / {steps.Count}" : "0 / 0";
             StepTitle.Text = _engine.Current?.Title ?? "Алгоритм ещё не запущен";
         }
         finally

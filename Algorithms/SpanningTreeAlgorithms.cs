@@ -34,7 +34,7 @@ public static class SpanningTreeAlgorithms
     private static string Label(GraphModel graph, Guid id) => graph.FindNode(id)?.Label ?? "?";
 
     private static string EdgeName(GraphModel graph, GraphEdge edge) =>
-        $"{Label(graph, edge.From)}—{Label(graph, edge.To)}";
+        $"{Label(graph, edge.From)}-{Label(graph, edge.To)}";
 
     private static List<TableRow> TreeTable(GraphModel graph, IEnumerable<GraphEdge> edges, double total)
     {

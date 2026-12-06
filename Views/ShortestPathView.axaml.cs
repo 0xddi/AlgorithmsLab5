@@ -4,7 +4,6 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Avalonia.Media;
 using GraphLab.Algorithms;
 using GraphLab.Controls;
 using GraphLab.Models;
@@ -234,7 +233,8 @@ public partial class ShortestPathView : UserControl
     private void ShowNotice(string message, bool error = false)
     {
         NoticeText.Text = message;
-        NoticeText.Foreground = (IBrush)Application.Current!.Resources[error ? "ErrorBrush" : "SuccessBrush"]!;
+        NoticeText.Classes.Set("noticeError", error);
+        NoticeText.Classes.Set("noticeSuccess", !error);
         NoticeText.IsVisible = true;
     }
 }
