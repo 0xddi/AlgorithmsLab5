@@ -3,9 +3,12 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using GraphLab.Models;
@@ -77,6 +80,7 @@ public sealed class GraphView : Control
     private double _phase;
     private double _newEdgeValue = 5;
     private long _savedRevision;
+    private bool _dialogOpen;
 
     public GraphView()
     {
@@ -88,6 +92,7 @@ public sealed class GraphView : Control
             Interval = IdleInterval
         };
         _timer.Tick += OnTimerTick;
+        DoubleTapped += (_, _) => HandleDoubleTap();
     }
 
     public event Action<string>? GraphEdited;
@@ -131,6 +136,7 @@ public sealed class GraphView : Control
             _pendingFrom = null;
             _hoverNode = null;
             _hoverEdge = null;
+            Cursor = value is GraphEditMode.Delete or GraphEditMode.AddNode ? CrossCursor : ArrowCursor;
             StatusMessage?.Invoke(value switch
             {
                 GraphEditMode.Select => "Режим выбора: перетаскивайте вершины, кликайте по элементам для инспектора.",
@@ -268,6 +274,332 @@ public sealed class GraphView : Control
         InvalidateVisual();
     }
 
+    private void OpenNodeMenu(GraphNode node)
+    {
+        if (_model is null) return;
+
+        var menu = new ContextMenu { Placement = PlacementMode.Pointer };
+        menu.Items.Add(new MenuItem
+        {
+            Header = $"Вершина «{node.Label}»",
+            IsEnabled = false,
+            FontWeight = FontWeight.SemiBold
+        });
+        menu.Items.Add(new Separator());
+
+        var edit = new MenuItem { Header = "Изменить метку…" };
+        edit.Click += (_, _) => _ = EditNodeAsync(node);
+        menu.Items.Add(edit);
+
+        var delete = new MenuItem { Header = "Удалить вершину" };
+        delete.Click += (_, _) => DeleteNodeFromMenu(node);
+        menu.Items.Add(delete);
+
+        menu.Open(this);
+    }
+
+    private void OpenEdgeMenu(GraphEdge edge)
+    {
+        if (_model is not { } model) return;
+
+        string from = model.FindNode(edge.From)?.Label ?? "?";
+        string to = model.FindNode(edge.To)?.Label ?? "?";
+        string title = edge.From == edge.To
+            ? $"Петля «{from}»"
+            : model.Directed ? $"{from} → {to}" : $"{from} — {to}";
+        string valueLabel = NewEdgeValueKind == GraphValueKind.Capacity ? "пропускную способность" : "вес";
+
+        var menu = new ContextMenu { Placement = PlacementMode.Pointer };
+        menu.Items.Add(new MenuItem
+        {
+            Header = title,
+            IsEnabled = false,
+            FontWeight = FontWeight.SemiBold
+        });
+        menu.Items.Add(new Separator());
+
+        var edit = new MenuItem { Header = $"Изменить {valueLabel}…" };
+        edit.Click += (_, _) => _ = EditEdgeValueAsync(edge);
+        menu.Items.Add(edit);
+
+        if (model.Directed && edge.From != edge.To)
+        {
+            var reverse = new MenuItem { Header = "Перевернуть направление" };
+            reverse.Click += (_, _) => ReverseEdge(edge);
+            menu.Items.Add(reverse);
+        }
+
+        menu.Items.Add(new Separator());
+        var delete = new MenuItem { Header = "Удалить ребро" };
+        delete.Click += (_, _) => DeleteEdgeFromMenu(edge);
+        menu.Items.Add(delete);
+
+        menu.Open(this);
+    }
+
+    private void DeleteNodeFromMenu(GraphNode node)
+    {
+        if (_model is null) return;
+        string label = node.Label;
+        _model.RemoveNode(node.Id);
+        _selectedNode = null;
+        _selectedEdge = null;
+        SelectionChanged?.Invoke(this, EventArgs.Empty);
+        NotifyGraphEdited($"Вершина {label} удалена");
+    }
+
+    private void DeleteEdgeFromMenu(GraphEdge edge)
+    {
+        if (_model is null) return;
+        _model.RemoveEdge(edge.Id);
+        _selectedEdge = null;
+        _selectedNode = null;
+        SelectionChanged?.Invoke(this, EventArgs.Empty);
+        NotifyGraphEdited("Ребро удалено");
+    }
+
+    private void ReverseEdge(GraphEdge edge)
+    {
+        if (_model is not { Directed: true } model || edge.From == edge.To) return;
+        if (model.Edges.Any(e => e.Id != edge.Id && e.From == edge.To && e.To == edge.From))
+        {
+            StatusMessage?.Invoke("Обратное ребро уже существует — направление не изменено.");
+            return;
+        }
+
+        string oldFrom = model.FindNode(edge.From)?.Label ?? "?";
+        string oldTo = model.FindNode(edge.To)?.Label ?? "?";
+        (edge.From, edge.To) = (edge.To, edge.From);
+        edge.Flow = 0;
+        NotifyGraphEdited($"Направление ребра изменено: {oldTo} → {oldFrom}");
+    }
+
+    private void HandleDoubleTap()
+    {
+        if (_model is null || _editMode != GraphEditMode.Select || _dialogOpen) return;
+
+        var node = HitNode(_pointerScreen);
+        if (node is not null)
+        {
+            SelectNode(node);
+            Dispatcher.UIThread.Post(() => _ = EditNodeAsync(node), DispatcherPriority.Background);
+            return;
+        }
+
+        var edge = HitEdge(_pointerScreen);
+        if (edge is not null)
+        {
+            SelectEdge(edge);
+            Dispatcher.UIThread.Post(() => _ = EditEdgeValueAsync(edge), DispatcherPriority.Background);
+        }
+    }
+
+    private async Task EditNodeAsync(GraphNode node)
+    {
+        if (_model is null || _dialogOpen) return;
+        if (TopLevel.GetTopLevel(this) is not Window owner) return;
+
+        _dialogOpen = true;
+        try
+        {
+            string? newLabel = null;
+            var input = new TextBox
+            {
+                Text = node.Label,
+                PlaceholderText = "Метка вершины",
+                MaxLength = 24
+            };
+            var error = new TextBlock
+            {
+                Text = "Метка не может быть пустой.",
+                IsVisible = false,
+                FontSize = 12,
+                TextWrapping = TextWrapping.Wrap,
+                Foreground = new SolidColorBrush(Color.Parse("#C0392B"))
+            };
+
+            var dialog = BuildEditDialog($"Вершина «{node.Label}»", "Новая метка", input, error,
+                out var apply, out var cancel);
+
+            void ApplyLabel()
+            {
+                string text = input.Text?.Trim() ?? "";
+                if (text.Length == 0)
+                {
+                    error.IsVisible = true;
+                    input.Focus();
+                    return;
+                }
+                newLabel = text;
+                dialog.Close(true);
+            }
+
+            apply.Click += (_, _) => ApplyLabel();
+            cancel.Click += (_, _) => dialog.Close(false);
+            dialog.AddHandler(KeyDownEvent, (_, e) =>
+            {
+                if (e.Key == Key.Enter)
+                {
+                    ApplyLabel();
+                    e.Handled = true;
+                }
+                else if (e.Key == Key.Escape)
+                {
+                    dialog.Close(false);
+                    e.Handled = true;
+                }
+            }, RoutingStrategies.Tunnel);
+            dialog.Opened += (_, _) =>
+            {
+                input.Focus();
+                input.SelectAll();
+            };
+
+            bool accepted = await dialog.ShowDialog<bool>(owner);
+            if (!accepted || newLabel is null || _model is null) return;
+
+            var current = _model.FindNode(node.Id);
+            if (current is null || current.Label == newLabel) return;
+            current.Label = newLabel;
+            NotifyGraphEdited($"Метка вершины изменена: «{newLabel}»");
+        }
+        finally
+        {
+            _dialogOpen = false;
+        }
+    }
+
+    private async Task EditEdgeValueAsync(GraphEdge edge)
+    {
+        if (_model is null || _dialogOpen) return;
+        if (TopLevel.GetTopLevel(this) is not Window owner) return;
+
+        _dialogOpen = true;
+        try
+        {
+            var model = _model;
+            var kind = NewEdgeValueKind;
+            double oldValue = model.GetValue(edge, kind);
+            string from = model.FindNode(edge.From)?.Label ?? "?";
+            string to = model.FindNode(edge.To)?.Label ?? "?";
+            string edgeTitle = edge.From == edge.To
+                ? $"Петля «{from}»"
+                : model.Directed ? $"{from} → {to}" : $"{from} — {to}";
+            string valueLabel = kind == GraphValueKind.Capacity ? "Пропускная способность" : "Вес ребра";
+
+            var input = new NumericUpDown
+            {
+                Minimum = 0.1m,
+                Maximum = 99999m,
+                Increment = 1m,
+                Value = (decimal)oldValue,
+                FormatString = "0.##",
+                HorizontalAlignment = HorizontalAlignment.Stretch
+            };
+            var error = new TextBlock
+            {
+                Text = "Значение должно быть больше нуля.",
+                IsVisible = false,
+                FontSize = 12,
+                TextWrapping = TextWrapping.Wrap,
+                Foreground = new SolidColorBrush(Color.Parse("#C0392B"))
+            };
+
+            var dialog = BuildEditDialog(edgeTitle, valueLabel, input, error,
+                out var apply, out var cancel);
+
+            double? newValue = null;
+            void ApplyValue()
+            {
+                double value = (double)(input.Value ?? 0m);
+                if (value <= 0)
+                {
+                    error.IsVisible = true;
+                    return;
+                }
+                newValue = Math.Round(value, 2);
+                dialog.Close(true);
+            }
+
+            apply.Click += (_, _) => ApplyValue();
+            cancel.Click += (_, _) => dialog.Close(false);
+            dialog.AddHandler(KeyDownEvent, (_, e) =>
+            {
+                if (e.Key == Key.Enter)
+                {
+                    ApplyValue();
+                    e.Handled = true;
+                }
+                else if (e.Key == Key.Escape)
+                {
+                    dialog.Close(false);
+                    e.Handled = true;
+                }
+            }, RoutingStrategies.Tunnel);
+            dialog.Opened += (_, _) => input.Focus();
+
+            bool accepted = await dialog.ShowDialog<bool>(owner);
+            if (!accepted || newValue is null || _model is null) return;
+
+            var current = _model.FindEdge(edge.Id);
+            if (current is null) return;
+            if (Math.Abs(model.GetValue(current, kind) - newValue.Value) < 0.0001) return;
+
+            model.SetValue(current, kind, newValue.Value);
+            current.Flow = 0;
+            NotifyGraphEdited(kind == GraphValueKind.Capacity
+                ? $"Пропускная способность ребра изменена: {newValue.Value:0.##}"
+                : $"Вес ребра изменён: {newValue.Value:0.##}");
+        }
+        finally
+        {
+            _dialogOpen = false;
+        }
+    }
+
+    private Window BuildEditDialog(string title, string fieldLabel, Control input, TextBlock error,
+        out Button apply, out Button cancel)
+    {
+        apply = new Button { Content = "Применить", Classes = { "primary" } };
+        cancel = new Button { Content = "Отмена" };
+
+        var buttons = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Spacing = 8
+        };
+        buttons.Children.Add(cancel);
+        buttons.Children.Add(apply);
+
+        var panel = new StackPanel
+        {
+            Margin = new Thickness(18),
+            Spacing = 9
+        };
+        panel.Children.Add(new TextBlock
+        {
+            Text = title,
+            FontSize = 18,
+            FontWeight = FontWeight.SemiBold
+        });
+        panel.Children.Add(new TextBlock { Text = fieldLabel, Classes = { "tiny" } });
+        panel.Children.Add(input);
+        panel.Children.Add(error);
+        panel.Children.Add(buttons);
+
+        return new Window
+        {
+            Title = title,
+            Width = 380,
+            SizeToContent = SizeToContent.Height,
+            CanResize = false,
+            ShowInTaskbar = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Content = panel
+        };
+    }
+
     private void OnModelChanged(object? sender, EventArgs e)
     {
         if (_model is null) return;
@@ -347,11 +679,35 @@ public sealed class GraphView : Control
     {
         base.OnPointerPressed(e);
         Focus();
+        if (_model is null) return;
         var point = e.GetCurrentPoint(this);
-        if (!point.Properties.IsLeftButtonPressed || _model is null) return;
-
         var screen = point.Position;
         _pointerScreen = screen;
+
+        if (point.Properties.IsRightButtonPressed)
+        {
+            var contextNode = HitNode(screen);
+            var contextEdge = contextNode is null ? HitEdge(screen) : null;
+            if (contextNode is not null)
+            {
+                SelectNode(contextNode);
+                OpenNodeMenu(contextNode);
+            }
+            else if (contextEdge is not null)
+            {
+                SelectEdge(contextEdge);
+                OpenEdgeMenu(contextEdge);
+            }
+            else
+            {
+                ClearSelection();
+            }
+            e.Handled = true;
+            return;
+        }
+
+        if (!point.Properties.IsLeftButtonPressed) return;
+
         var world = ScreenToWorld(screen);
         var node = HitNode(screen);
         var edge = node is null ? HitEdge(screen) : null;
@@ -481,11 +837,13 @@ public sealed class GraphView : Control
             InvalidateVisual();
         }
 
-        Cursor = _pendingFrom.HasValue
-            ? HandCursor
-            : node is not null || edge is not null
+        Cursor = _editMode == GraphEditMode.Delete
+            ? CrossCursor
+            : _pendingFrom.HasValue
                 ? HandCursor
-                : _editMode == GraphEditMode.AddNode ? CrossCursor : ArrowCursor;
+                : node is not null || edge is not null
+                    ? HandCursor
+                    : _editMode == GraphEditMode.AddNode ? CrossCursor : ArrowCursor;
 
         if (_pendingFrom.HasValue) InvalidateVisual();
     }
@@ -499,17 +857,16 @@ public sealed class GraphView : Control
             _dragNode = null;
             e.Pointer.Capture(null);
             if (_dragMoved) NotifyPositionsEdited($"Положение вершины {node.Label} изменено");
-            Cursor = HandCursor;
+            Cursor = _editMode is GraphEditMode.Delete or GraphEditMode.AddNode ? CrossCursor : HandCursor;
         }
     }
 
     protected override void OnPointerExited(PointerEventArgs e)
     {
         base.OnPointerExited(e);
-        if (_hoverNode is null && _hoverEdge is null) return;
         _hoverNode = null;
         _hoverEdge = null;
-        Cursor = ArrowCursor;
+        Cursor = _editMode is GraphEditMode.Delete or GraphEditMode.AddNode ? CrossCursor : ArrowCursor;
         InvalidateVisual();
     }
 
