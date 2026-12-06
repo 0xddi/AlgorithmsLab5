@@ -12,23 +12,14 @@ public partial class JournalPanel : UserControl
     public JournalPanel()
     {
         InitializeComponent();
+        Loaded += (_, _) => ScrollToCurrent();
     }
 
     public void SetEntries(IReadOnlyList<string> entries)
     {
         JournalItems.ItemsSource = entries;
         EntryCount.Text = entries.Count == 1 ? "1 запись" : $"{entries.Count} записей";
-        Dispatcher.UIThread.Post(() =>
-        {
-            if (entries.Count <= 1)
-            {
-                JournalScroll.Offset = new Vector(0, 0);
-            }
-            else
-            {
-                ScrollToEnd();
-            }
-        }, DispatcherPriority.Background);
+        Dispatcher.UIThread.Post(ScrollToCurrent, DispatcherPriority.Background);
     }
 
     public void SetMessage(string text)
@@ -36,9 +27,11 @@ public partial class JournalPanel : UserControl
         SetEntries(new[] { text });
     }
 
-    private void ScrollToEnd()
+    private void ScrollToCurrent()
     {
-        double max = Math.Max(0, JournalScroll.Extent.Height - JournalScroll.Viewport.Height);
-        JournalScroll.Offset = new Vector(0, max);
+        double offset = JournalItems.ItemCount > 1
+            ? Math.Max(0, JournalScroll.Extent.Height - JournalScroll.Viewport.Height)
+            : 0;
+        JournalScroll.Offset = new Vector(0, offset);
     }
 }

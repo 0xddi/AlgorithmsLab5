@@ -196,8 +196,13 @@ public partial class MaxFlowView : UserControl
         }
         try
         {
+            long revision = GraphCanvas.EditRevision;
             bool saved = await GraphIO.SaveGraphAsync(this, model, "Сохранить транспортную сеть", "transport-network.json");
-            if (saved) ShowNotice("Транспортная сеть сохранена.");
+            if (saved)
+            {
+                GraphCanvas.MarkSaved(revision);
+                ShowNotice("Транспортная сеть сохранена.");
+            }
         }
         catch (Exception ex)
         {

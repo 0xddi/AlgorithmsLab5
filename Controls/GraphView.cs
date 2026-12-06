@@ -70,6 +70,7 @@ public sealed class GraphView : Control
     private Point _offset;
     private double _phase;
     private double _newEdgeValue = 5;
+    private long _savedRevision;
 
     public GraphView()
     {
@@ -96,6 +97,7 @@ public sealed class GraphView : Control
             if (ReferenceEquals(_model, value)) return;
             if (_model != null) _model.Changed -= OnModelChanged;
             _model = value;
+            _savedRevision = ++EditRevision;
             if (_model != null) _model.Changed += OnModelChanged;
             _displayPositions.Clear();
             if (_model != null)
@@ -156,6 +158,15 @@ public sealed class GraphView : Control
 
     public GraphNode? SelectedNode => _selectedNode;
     public GraphEdge? SelectedEdge => _selectedEdge;
+    public long EditRevision { get; private set; }
+    public bool HasUnsavedChanges => EditRevision != _savedRevision;
+
+    public void MarkUnsaved() => EditRevision++;
+
+    public void MarkSaved(long revision)
+    {
+        if (EditRevision == revision) _savedRevision = revision;
+    }
 
     public void SetVisual(StepVisual? visual)
     {
@@ -217,21 +228,18 @@ public sealed class GraphView : Control
 
     public void NotifyGraphEdited(string message)
     {
+        MarkUnsaved();
         _model?.NotifyChanged();
         GraphEdited?.Invoke(message);
         StatusMessage?.Invoke(message);
         InvalidateVisual();
     }
 
-    public void RefreshDisplayPositions(bool immediate)
+    public void NotifyPositionsEdited(string message)
     {
-        if (_model is null) return;
-        if (immediate)
-        {
-            _displayPositions.Clear();
-            foreach (var node in _model.Nodes)
-                _displayPositions[node.Id] = new Point(node.X, node.Y);
-        }
+        MarkUnsaved();
+        _model?.NotifyChanged();
+        StatusMessage?.Invoke(message);
         InvalidateVisual();
     }
 
@@ -459,11 +467,7 @@ public sealed class GraphView : Control
             var node = _dragNode;
             _dragNode = null;
             e.Pointer.Capture(null);
-            if (_dragMoved)
-            {
-                _model?.NotifyChanged();
-                NotifyGraphEdited($"Положение вершины {node.Label} изменено");
-            }
+            if (_dragMoved) NotifyPositionsEdited($"Положение вершины {node.Label} изменено");
             Cursor = HandCursor;
         }
     }
@@ -757,7 +761,7 @@ public sealed class GraphView : Control
         else if (_edgeLabelKind == EdgeLabelKind.CapacityFlow)
             text = $"{edge.Flow:0.##}/{edge.Capacity:0.##}";
 
-        if (string.IsNullOrWhiteSpace(text) || _scale < 0.42) return;
+        if (string.IsNullOrWhiteSpace(text)) return;
 
         Color textColor = TextMain;
         Color borderColor = Color.Parse("#68625B");
@@ -768,7 +772,7 @@ public sealed class GraphView : Control
         else if (isAccepted) { textColor = Color.Parse("#BDE4DA"); borderColor = AcceptedColor; }
         else if (isSelected) { textColor = Color.Parse("#FFFFFF"); borderColor = Color.Parse("#F8FAFC"); }
 
-        var ft = MakeText(text, _scale < 0.62 ? 8.5 : 9.5, new SolidColorBrush(textColor), UiTypeface, MonoTypeface);
+        var ft = MakeText(text, _scale < 0.62 ? 11 : 12, new SolidColorBrush(textColor), UiTypeface, MonoTypeface);
         double chipW = ft.Width + 9;
         double chipH = ft.Height + 4;
         var center = g.LabelPosition ?? new Point((g.Start.X + g.End.X) / 2 - g.Nx * 13, (g.Start.Y + g.End.Y) / 2 - g.Ny * 13);

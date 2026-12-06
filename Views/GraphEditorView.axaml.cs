@@ -233,8 +233,13 @@ public partial class GraphEditorView : UserControl
         }
         try
         {
+            long revision = GraphCanvas.EditRevision;
             bool saved = await GraphIO.SaveGraphAsync(this, model, "Сохранить граф", "graph.json");
-            if (saved) ShowNotice("Граф сохранён в JSON-файл.");
+            if (saved)
+            {
+                GraphCanvas.MarkSaved(revision);
+                ShowNotice("Граф сохранён в JSON-файл.");
+            }
         }
         catch (Exception ex)
         {
@@ -265,6 +270,7 @@ public partial class GraphEditorView : UserControl
             var model = GraphIO.ParseAdjacencyCsv(MatrixBox.Text ?? "", GraphCanvas.Model.Directed, GraphCanvas.Model);
             SetGraph(model, autoBuild: true,
                 $"Матрица применена: {model.Nodes.Count} вершин, {model.Edges.Count} рёбер.");
+            GraphCanvas.MarkUnsaved();
             ShowNotice("Матрица успешно применена к графу.");
         }
         catch (Exception ex)

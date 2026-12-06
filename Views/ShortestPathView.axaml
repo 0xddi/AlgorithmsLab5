@@ -64,7 +64,7 @@
                 </Border>
             </Grid>
 
-            <Grid Grid.Column="1" RowDefinitions="*,Auto,Auto" Margin="12,0,0,0">
+            <Grid Grid.Column="1" RowDefinitions="1.2*,*,Auto" Margin="12,0,0,0">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Spacing="10">
                         <Border Classes="card">
@@ -105,43 +105,52 @@
                             </StackPanel>
                         </Border>
 
-                        <Border Classes="card">
-                            <Grid RowDefinitions="Auto,Auto,Auto">
-                                <Grid ColumnDefinitions="*,Auto">
-                                    <TextBlock Text="ТАБЛИЦА РАССТОЯНИЙ" Classes="sectionTitle" />
-                                    <TextBlock x:Name="TableInfo" Grid.Column="1" Classes="tiny" Text="нет данных" />
-                                </Grid>
-                                <Grid Grid.Row="1" ColumnDefinitions="0.8*,0.7*,0.8*,1.5*" Margin="0,8,0,4">
-                                    <TextBlock Text="Вершина" Classes="tiny" Foreground="{StaticResource TextMutedBrush}" />
-                                    <TextBlock Grid.Column="1" Text="d(v)" Classes="tiny" Foreground="{StaticResource TextMutedBrush}" />
-                                    <TextBlock Grid.Column="2" Text="Пред." Classes="tiny" Foreground="{StaticResource TextMutedBrush}" />
-                                    <TextBlock Grid.Column="3" Text="Статус" Classes="tiny" Foreground="{StaticResource TextMutedBrush}" />
-                                </Grid>
-                                <Border Grid.Row="2" Background="{StaticResource CanvasBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
-                                        CornerRadius="9" Padding="8,6" Height="172">
-                                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                                        <ItemsControl x:Name="DistanceItems">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate>
-                                                    <Grid ColumnDefinitions="0.8*,0.7*,0.8*,1.5*" Margin="0,2">
-                                                        <TextBlock Text="{Binding A}" Classes="mono" FontSize="11" />
-                                                        <TextBlock Grid.Column="1" Text="{Binding B}" Classes="mono" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
-                                                        <TextBlock Grid.Column="2" Text="{Binding C}" Classes="mono" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
-                                                        <TextBlock Grid.Column="3" Text="{Binding D}" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
-                                                    </Grid>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </ScrollViewer>
-                                </Border>
-                            </Grid>
-                        </Border>
-
-                        <controls:GraphInspector x:Name="Inspector" />
                     </StackPanel>
                 </ScrollViewer>
 
-                <controls:JournalPanel Grid.Row="1" x:Name="Journal" Height="160" Margin="0,10,0,0" />
+                <TabControl Grid.Row="1" Classes="detailsTabs" Margin="0,10,0,0">
+                    <TabItem Header="Расстояния">
+                    <Border Classes="card">
+                        <Grid RowDefinitions="Auto,Auto,*">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="ТАБЛИЦА РАССТОЯНИЙ" Classes="sectionTitle" />
+                                <TextBlock x:Name="TableInfo" Grid.Column="1" Classes="tiny" Text="нет данных" />
+                            </Grid>
+                            <Grid Grid.Row="1" ColumnDefinitions="0.8*,0.7*,0.8*,1.5*" Margin="0,8,0,4">
+                                <TextBlock Text="Вершина" Classes="tiny" Foreground="{StaticResource TextMutedBrush}" />
+                                <TextBlock Grid.Column="1" Text="d(v)" Classes="tiny" Foreground="{StaticResource TextMutedBrush}" />
+                                <TextBlock Grid.Column="2" Text="Пред." Classes="tiny" Foreground="{StaticResource TextMutedBrush}" />
+                                <TextBlock Grid.Column="3" Text="Статус" Classes="tiny" Foreground="{StaticResource TextMutedBrush}" />
+                            </Grid>
+                            <Border Grid.Row="2" Background="{StaticResource CanvasBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
+                                    CornerRadius="9" Padding="8,6">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <ItemsControl x:Name="DistanceItems">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid ColumnDefinitions="0.8*,0.7*,0.8*,1.5*" Margin="0,2">
+                                                    <TextBlock Text="{Binding A}" Classes="mono" FontSize="11" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding B}" Classes="mono" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                                                    <TextBlock Grid.Column="2" Text="{Binding C}" Classes="mono" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                                                    <TextBlock Grid.Column="3" Text="{Binding D}" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </Border>
+                        </Grid>
+                    </Border>
+                    </TabItem>
+                    <TabItem Header="Журнал">
+                        <controls:JournalPanel x:Name="Journal" />
+                    </TabItem>
+                    <TabItem Header="Инспектор">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <controls:GraphInspector x:Name="Inspector" />
+                        </ScrollViewer>
+                    </TabItem>
+                </TabControl>
 
                 <Border Grid.Row="2" Classes="card" Margin="0,10,0,0">
                     <StackPanel Spacing="8">
