@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="GraphLab.Controls.MatrixEditor">
+    <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="7">
+        <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+                <ToggleButton x:Name="AdjacencyModeButton" Classes="mode" Content="Смежности" IsChecked="True"
+                              ToolTip.Tip="Матрица смежности: вес ребра на пересечении строки и столбца"
+                              AutomationProperties.Name="Матрица смежности" />
+                <ToggleButton x:Name="IncidenceModeButton" Classes="mode" Content="Инцидентности"
+                              ToolTip.Tip="Матрица инцидентности: вершины в строках, рёбра в столбцах"
+                              AutomationProperties.Name="Матрица инцидентности" />
+            </StackPanel>
+            <Border Grid.Column="1" Classes="pill" Padding="8,2" VerticalAlignment="Center">
+                <TextBlock x:Name="SizeText" Classes="tiny" Text="0 × 0" />
+            </Border>
+        </Grid>
+
+        <TextBlock Grid.Row="1" x:Name="KindHint" Classes="tiny" TextWrapping="Wrap" />
+
+        <Border Grid.Row="2" Background="{DynamicResource CanvasBrush}" BorderBrush="{DynamicResource LineBrush}"
+                BorderThickness="1" CornerRadius="8" Padding="6" ClipToBounds="True">
+            <Grid>
+                <ScrollViewer x:Name="MatrixScroll" HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Auto">
+                    <Grid x:Name="MatrixGrid" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                </ScrollViewer>
+                <TextBlock x:Name="EmptyText" Text="Добавьте вершины, чтобы увидеть матрицу."
+                           Classes="muted" TextWrapping="Wrap" MaxWidth="240"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           TextAlignment="Center" IsVisible="False" />
+            </Grid>
+        </Border>
+
+        <TextBlock Grid.Row="3" x:Name="FooterHint" Classes="tiny" TextWrapping="Wrap" />
+    </Grid>
+</UserControl>

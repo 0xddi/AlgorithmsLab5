@@ -34,7 +34,7 @@
                     </Grid>
                 </ControlTemplate>
             </TabControl.Template>
-            <TabItem Header="Обход графа"><views:GraphEditorView /></TabItem>
+            <TabItem Header="Редактор графов"><views:GraphEditorView /></TabItem>
             <TabItem Header="Максимальный поток"><views:MaxFlowView /></TabItem>
             <TabItem Header="Остовное дерево"><views:MstView /></TabItem>
             <TabItem Header="Кратчайший путь"><views:ShortestPathView /></TabItem>

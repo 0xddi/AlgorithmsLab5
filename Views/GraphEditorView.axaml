@@ -5,7 +5,7 @@
     <Grid RowDefinitions="Auto,*" Margin="20,14" RowSpacing="12">
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
             <StackPanel Orientation="Horizontal" Spacing="12">
-                <TextBlock Text="Обход графа" Classes="h1" />
+                <TextBlock Text="Редактор графов" Classes="h1" />
                 <TextBlock x:Name="AlgorithmSubtitle" Text="Обход в ширину · BFS" Classes="muted" VerticalAlignment="Center" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
@@ -128,18 +128,25 @@
                             </ScrollViewer>
                         </TabItem>
                         <TabItem Header="Матрица">
-                            <Grid RowDefinitions="*,Auto" Margin="0,5,0,0" RowSpacing="4">
-                                <TextBox x:Name="MatrixBox" AcceptsReturn="True" TextWrapping="NoWrap"
-                                         FontFamily="Cascadia Mono,Consolas,monospace" FontSize="12"
-                                         HorizontalContentAlignment="Left" VerticalContentAlignment="Top"
-                                         ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                                         PlaceholderText="Матрица смежности в формате CSV"
-                                         AutomationProperties.Name="Матрица смежности" />
-                                <WrapPanel Grid.Row="1" ItemSpacing="6">
-                                    <Button x:Name="ApplyMatrixButton" Classes="primary small" Content="Применить матрицу" />
-                                    <Button x:Name="ImportCsvButton" Classes="ghost small" Content="Импорт CSV" />
-                                    <Button x:Name="ExportCsvButton" Classes="ghost small" Content="Экспорт CSV" />
-                                </WrapPanel>
+                            <Grid RowDefinitions="*,Auto" Margin="0,5,0,0" RowSpacing="6">
+                                <controls:MatrixEditor x:Name="MatrixView" />
+                                <Expander Grid.Row="1" Header="CSV-редактор матрицы смежности" FontSize="12"
+                                          IsExpanded="False">
+                                    <Grid RowDefinitions="Auto,Auto" RowSpacing="5" Margin="0,5,0,0">
+                                        <TextBox x:Name="MatrixBox" AcceptsReturn="True" TextWrapping="NoWrap"
+                                                 Height="118"
+                                                 FontFamily="Cascadia Mono,Consolas,monospace" FontSize="12"
+                                                 HorizontalContentAlignment="Left" VerticalContentAlignment="Top"
+                                                 ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                                 PlaceholderText="Матрица смежности в формате CSV"
+                                                 AutomationProperties.Name="Матрица смежности CSV" />
+                                        <WrapPanel Grid.Row="1" ItemSpacing="6">
+                                            <Button x:Name="ApplyMatrixButton" Classes="primary small" Content="Применить CSV" />
+                                            <Button x:Name="ImportCsvButton" Classes="ghost small" Content="Импорт CSV" />
+                                            <Button x:Name="ExportCsvButton" Classes="ghost small" Content="Экспорт CSV" />
+                                        </WrapPanel>
+                                    </Grid>
+                                </Expander>
                             </Grid>
                         </TabItem>
                         <TabItem Header="Теория">

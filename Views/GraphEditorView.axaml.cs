@@ -29,6 +29,7 @@ public partial class GraphEditorView : UserControl
 
         Toolbar.Attach(GraphCanvas, GraphValueKind.Weight, showDirected: true);
         Inspector.Attach(GraphCanvas, GraphValueKind.Weight);
+        MatrixView.GraphEdited += OnMatrixEdited;
 
         GraphCanvas.GraphEdited += OnGraphEdited;
         GraphCanvas.StatusMessage += message => CanvasHint.Text = message;
@@ -111,7 +112,19 @@ public partial class GraphEditorView : UserControl
         {
             MatrixBox.Text = GraphIO.BuildAdjacencyCsv(model);
             GraphSummary.Text = $"Вершины: {model.Nodes.Count} · Рёбра: {model.Edges.Count}";
+            MatrixView.SetModel(model);
         }
+        else
+        {
+            MatrixView.SetModel(null);
+        }
+    }
+
+    private void OnMatrixEdited(string message)
+    {
+        GraphCanvas.MarkUnsaved();
+        OnGraphEdited(message);
+        ShowNotice(message);
     }
 
     private void BuildSteps()
