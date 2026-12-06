@@ -1,7 +1,10 @@
 using System;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Layout;
+using Avalonia.Media;
 using GraphLab.Models;
 
 namespace GraphLab.Controls;
@@ -31,20 +34,27 @@ public partial class GraphToolbox : UserControl
 
         LayoutButton.Click += (_, _) =>
         {
-            if (_canvas?.Model is null) return;
+            if (_canvas?.Model is not { Nodes.Count: > 0 } model) return;
             var kind = LayoutBox.SelectedIndex switch
             {
                 1 => LayoutKind.Grid,
                 2 => LayoutKind.Force,
                 _ => LayoutKind.Circle
             };
-            GraphLayout.Apply(_canvas.Model, kind);
-            _canvas.RefreshDisplayPositions(false);
-            _canvas.NotifyGraphEdited("Раскладка вершин изменена");
+            GraphLayout.Apply(model, kind);
+            _canvas.NotifyPositionsEdited("Раскладка вершин изменена");
         };
 
-        SampleButton.Click += (_, _) => SampleRequested?.Invoke(this, EventArgs.Empty);
-        ClearButton.Click += (_, _) => ClearRequested?.Invoke(this, EventArgs.Empty);
+        SampleButton.Click += async (_, _) =>
+        {
+            if (await ConfirmReplacementAsync("Загрузить пример", "Пример заменит текущий граф."))
+                SampleRequested?.Invoke(this, EventArgs.Empty);
+        };
+        ClearButton.Click += async (_, _) =>
+        {
+            if (await ConfirmReplacementAsync("Очистить граф", "Все вершины и рёбра будут удалены."))
+                ClearRequested?.Invoke(this, EventArgs.Empty);
+        };
 
         DirectedCheck.Click += (_, _) =>
         {
@@ -58,6 +68,48 @@ public partial class GraphToolbox : UserControl
 
     public event EventHandler? SampleRequested;
     public event EventHandler? ClearRequested;
+
+    private async Task<bool> ConfirmReplacementAsync(string action, string consequence)
+    {
+        if (_canvas?.HasUnsavedChanges != true) return true;
+        if (TopLevel.GetTopLevel(this) is not Window owner) return false;
+
+        var cancel = new Button { Content = "Отмена", IsCancel = true };
+        var confirm = new Button { Content = action, Classes = { "danger" } };
+        var dialog = new Window
+        {
+            Title = "Несохранённые изменения",
+            Width = 420,
+            SizeToContent = SizeToContent.Height,
+            CanResize = false,
+            ShowInTaskbar = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Content = new StackPanel
+            {
+                Margin = new Thickness(20),
+                Spacing = 16,
+                Children =
+                {
+                    new TextBlock
+                    {
+                        Text = $"В графе есть несохранённые изменения. {consequence}",
+                        TextWrapping = TextWrapping.Wrap
+                    },
+                    new StackPanel
+                    {
+                        Orientation = Orientation.Horizontal,
+                        HorizontalAlignment = HorizontalAlignment.Right,
+                        Spacing = 8,
+                        Children = { cancel, confirm }
+                    }
+                }
+            }
+        };
+        dialog.Opened += (_, _) => cancel.Focus();
+        cancel.Click += (_, _) => dialog.Close(false);
+        confirm.Click += (_, _) => dialog.Close(true);
+        return await dialog.ShowDialog<bool>(owner);
+    }
 
     public void Attach(GraphView canvas, GraphValueKind valueKind, bool showDirected, bool showValue = true)
     {

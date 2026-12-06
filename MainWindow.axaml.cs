@@ -35,7 +35,7 @@ public partial class MainWindow : Window
 
     private void OnWindowKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Key != Key.Space || e.Handled) return;
+        if (e.Key != Key.Space || e.KeyModifiers != KeyModifiers.None || e.Handled) return;
         if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is TextBox or NumericUpDown or ComboBox or Button)
             return;
         if (MainTabs.SelectedItem is not TabItem { Content: Control content }) return;

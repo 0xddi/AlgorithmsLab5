@@ -186,8 +186,13 @@ public partial class MstView : UserControl
         }
         try
         {
+            long revision = GraphCanvas.EditRevision;
             bool saved = await GraphIO.SaveGraphAsync(this, model, "Сохранить граф", "mst-graph.json");
-            if (saved) ShowNotice("Граф сохранён.");
+            if (saved)
+            {
+                GraphCanvas.MarkSaved(revision);
+                ShowNotice("Граф сохранён.");
+            }
         }
         catch (Exception ex)
         {
