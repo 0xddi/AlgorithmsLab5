@@ -2,157 +2,157 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:GraphLab.Controls"
              x:Class="GraphLab.Views.GraphEditorView">
-    <Grid RowDefinitions="Auto,*,Auto" Margin="28,18,28,20" RowSpacing="14">
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
-            <StackPanel Spacing="3" VerticalAlignment="Center">
-                <TextBlock Text="Обход графа" Classes="h1" FontSize="42" />
-                <TextBlock x:Name="AlgorithmSubtitle" Text="Обход в ширину · BFS" Classes="muted" FontSize="15" />
+    <Grid RowDefinitions="Auto,*" Margin="20,14" RowSpacing="12">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <TextBlock Text="Обход графа" Classes="h1" />
+                <TextBlock x:Name="AlgorithmSubtitle" Text="Обход в ширину · BFS" Classes="muted" VerticalAlignment="Center" />
             </StackPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                <StackPanel Spacing="4">
-                    <TextBlock Text="Алгоритм" Classes="tiny" />
-                    <ComboBox x:Name="AlgorithmBox" SelectedIndex="0" MinWidth="100" AutomationProperties.Name="Алгоритм">
-                        <ComboBoxItem Content="BFS" />
-                        <ComboBoxItem Content="DFS" />
-                    </ComboBox>
-                </StackPanel>
-                <StackPanel Spacing="4">
-                    <TextBlock Text="Старт" Classes="tiny" />
-                    <ComboBox x:Name="StartBox" Width="80" AutomationProperties.Name="Стартовая вершина">
-                        <ComboBox.ItemTemplate>
-                            <DataTemplate><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" /></DataTemplate>
-                        </ComboBox.ItemTemplate>
-                    </ComboBox>
-                </StackPanel>
-                <StackPanel Spacing="4">
-                    <TextBlock Text="Порядок соседей" Classes="tiny" />
-                    <ComboBox x:Name="NeighborOrderBox" SelectedIndex="0" MinWidth="126" AutomationProperties.Name="Порядок соседей">
-                        <ComboBoxItem Content="По меткам" />
-                        <ComboBoxItem Content="По весу" />
-                    </ComboBox>
-                </StackPanel>
-                <Button x:Name="BuildButton" Classes="primary" Content="Построить обход"
-                        VerticalAlignment="Bottom" MinHeight="36" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <TextBlock x:Name="GraphSummary" Classes="tiny" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <Button x:Name="OpenGraphButton" Classes="small" Content="Открыть JSON" />
+                <Button x:Name="SaveGraphButton" Classes="small" Content="Сохранить JSON" />
             </StackPanel>
         </Grid>
 
-        <Grid Grid.Row="1" ColumnDefinitions="38*,62*" ColumnSpacing="16">
-            <Border Classes="card" Padding="20">
-                <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                    <StackPanel Spacing="12">
-                        <TextBlock x:Name="StepNumber" Classes="accent" FontSize="13" FontWeight="SemiBold" />
-                        <TextBlock x:Name="CurrentStepTitle" Text="Постройте обход" Classes="h1" FontSize="30" TextWrapping="Wrap" />
-                        <TextBlock x:Name="StepDescription" FontSize="15" LineHeight="22" TextWrapping="Wrap" />
-                        <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" />
-                        <StackPanel x:Name="TraversalState" Spacing="8" IsVisible="False">
-                            <TextBlock x:Name="FrontierTitle" Text="Очередь" Classes="h2" />
-                            <ItemsControl x:Name="FrontierItems">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Classes="frontierItem" Classes.first="{Binding IsFirst}"
-                                                Classes.added="{Binding IsNew}" Margin="0,0,8,8" Padding="10,6"
-                                                MinWidth="56" CornerRadius="8" BorderThickness="1">
-                                            <StackPanel Spacing="2">
-                                                <TextBlock Text="{Binding Label}" Classes="mono" FontSize="17"
-                                                           MaxWidth="136" TextTrimming="CharacterEllipsis"
-                                                           HorizontalAlignment="Center" ToolTip.Tip="{Binding Label}" />
-                                                <TextBlock Text="{Binding Caption}" Classes="tiny" IsVisible="{Binding HasCaption}"
-                                                           HorizontalAlignment="Center" />
-                                            </StackPanel>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                            <TextBlock x:Name="FrontierEmpty" Classes="muted" Text="Пусто" IsVisible="False" />
-                            <TextBlock Text="Уже посещены" Classes="tiny" />
-                            <TextBlock x:Name="VisitedOrder" Classes="mono" FontSize="19" TextWrapping="Wrap" />
+        <Grid Grid.Row="1" ColumnDefinitions="*,390" ColumnSpacing="12">
+            <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
+                <controls:GraphToolbox x:Name="Toolbar" />
+                <Border Grid.Row="1" Classes="canvasCard">
+                    <Grid RowDefinitions="*,Auto,Auto" Margin="12,8" RowSpacing="4">
+                        <controls:GraphView x:Name="GraphCanvas" />
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="7">
+                            <Border Width="21" Height="2" Background="{DynamicResource GraphActiveBrush}" VerticalAlignment="Center" />
+                            <TextBlock Text="Ребро текущего шага" Classes="tiny onCanvas" />
                         </StackPanel>
-                        <TextBlock x:Name="NoticeText" FontSize="13" TextWrapping="Wrap" IsVisible="False" />
-                        <Expander Header="Как работает обход?" HorizontalAlignment="Stretch">
-                            <TextBlock Text="BFS добавляет найденных соседей в очередь и посещает вершины слоями. DFS хранит путь в стеке и возвращается назад, когда непосещённых соседей больше нет. Порядок просмотра соседей можно задать по меткам или по весу рёбер."
-                                       TextWrapping="Wrap" LineHeight="20" />
-                        </Expander>
-                    </StackPanel>
-                </ScrollViewer>
-            </Border>
-
-            <ThemeVariantScope Grid.Column="1" RequestedThemeVariant="Dark">
-                <Border Classes="canvasCard">
-                    <Grid RowDefinitions="Auto,*,Auto" Margin="16,12,16,12" RowSpacing="5">
-                        <StackPanel Spacing="7">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Text="Граф обхода" Classes="h2 onCanvas" />
-                                <TextBlock x:Name="GraphSummary" Grid.Column="1" Classes="tiny onCanvas"
-                                           VerticalAlignment="Center" />
-                            </Grid>
-                            <controls:GraphToolbox x:Name="Toolbar" Classes="onCanvas" />
-                        </StackPanel>
-                        <controls:GraphView Grid.Row="1" x:Name="GraphCanvas" />
-                        <StackPanel Grid.Row="2" Spacing="4">
-                            <StackPanel Orientation="Horizontal" Spacing="7">
-                                <Border Width="21" Height="2" Background="{StaticResource GraphActiveBrush}" VerticalAlignment="Center" />
-                                <TextBlock Text="Ребро текущего шага" Classes="tiny onCanvas" />
-                            </StackPanel>
-                            <TextBlock x:Name="CanvasHint" Classes="tiny onCanvas" TextWrapping="Wrap" MaxLines="2" />
-                        </StackPanel>
+                        <TextBlock Grid.Row="2" x:Name="CanvasHint" Classes="tiny onCanvas" TextWrapping="Wrap" MaxLines="2" />
                     </Grid>
                 </Border>
-            </ThemeVariantScope>
-        </Grid>
-
-        <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="16">
-            <TabControl Height="154" Classes="detailsTabs">
-                <TabItem Header="Последние действия">
-                    <StackPanel Margin="0,5,0,0" Spacing="3">
-                        <ItemsControl x:Name="RecentSteps">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Border Classes="recentStep" Classes.current="{Binding IsCurrent}" CornerRadius="6" Padding="8,3">
-                                        <Grid ColumnDefinitions="32,*">
-                                            <TextBlock Text="{Binding Number}" Classes="tiny mono" VerticalAlignment="Center" />
-                                            <TextBlock Grid.Column="1" Text="{Binding Title}" TextTrimming="CharacterEllipsis"
-                                                       ToolTip.Tip="{Binding Title}" VerticalAlignment="Center" />
-                                        </Grid>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <TextBlock x:Name="RecentEmpty" Text="Здесь появятся шаги обхода." Classes="tiny" IsVisible="False" />
-                    </StackPanel>
-                </TabItem>
-                <TabItem Header="Полный журнал">
-                    <controls:JournalPanel x:Name="Journal" />
-                </TabItem>
-                <TabItem Header="Инспектор">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <controls:GraphInspector x:Name="Inspector" />
-                    </ScrollViewer>
-                </TabItem>
-                <TabItem Header="Матрица">
-                    <Grid RowDefinitions="*,Auto" Margin="0,5,0,0" RowSpacing="4">
-                        <TextBox x:Name="MatrixBox" AcceptsReturn="True" TextWrapping="NoWrap"
-                                 FontFamily="Cascadia Mono,Consolas,monospace" FontSize="12"
-                                 HorizontalContentAlignment="Left" VerticalContentAlignment="Top"
-                                 ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                                 PlaceholderText="Матрица смежности в формате CSV"
-                                 AutomationProperties.Name="Матрица смежности" />
-                        <WrapPanel Grid.Row="1" ItemSpacing="6">
-                            <Button x:Name="ApplyMatrixButton" Classes="primary small" Content="Применить матрицу" />
-                            <Button x:Name="ImportCsvButton" Classes="ghost small" Content="Импорт CSV" />
-                            <Button x:Name="ExportCsvButton" Classes="ghost small" Content="Экспорт CSV" />
-                        </WrapPanel>
-                    </Grid>
-                </TabItem>
-            </TabControl>
-
-            <Border Grid.Column="1" Classes="card" Padding="16,12" VerticalAlignment="Top">
-                <StackPanel Spacing="4">
-                    <TextBlock Text="Шаги алгоритма" Classes="h2" />
+                <Border Grid.Row="2" Classes="card" Padding="12,8">
                     <controls:PlaybackBar x:Name="Playback" Classes="guided" />
-                </StackPanel>
+                </Border>
+            </Grid>
+
+            <Border Grid.Column="1" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1,0,0,0" Padding="12,0,0,0">
+                <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                    <StackPanel Spacing="8">
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                            <StackPanel Grid.Column="0" Spacing="4">
+                                <TextBlock Text="Алгоритм" Classes="tiny" />
+                                <ComboBox HorizontalAlignment="Stretch" x:Name="AlgorithmBox" SelectedIndex="0" AutomationProperties.Name="Алгоритм">
+                                    <ComboBoxItem Content="BFS" />
+                                    <ComboBoxItem Content="DFS" />
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <TextBlock Text="Старт" Classes="tiny" />
+                                <ComboBox HorizontalAlignment="Stretch" x:Name="StartBox" AutomationProperties.Name="Стартовая вершина">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" /></DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Spacing="4">
+                                <TextBlock Text="Порядок соседей" Classes="tiny" />
+                                <ComboBox HorizontalAlignment="Stretch" x:Name="NeighborOrderBox" SelectedIndex="0" AutomationProperties.Name="Порядок соседей">
+                                    <ComboBoxItem Content="По меткам" />
+                                    <ComboBoxItem Content="По весу" />
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
+                        <Button x:Name="BuildButton" Classes="primary" Content="Построить обход" HorizontalAlignment="Stretch" />
+                        <TextBlock x:Name="NoticeText" FontSize="13" TextWrapping="Wrap" IsVisible="False" />
+                    </StackPanel>
+                    <TabControl Grid.Row="1" Classes="detailsTabs" Padding="0">
+                        <TabItem Header="Шаг">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel Spacing="10">
+                                    <TextBlock x:Name="StepNumber" Classes="accent" FontSize="13" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="CurrentStepTitle" Text="Постройте обход" Classes="h2" FontSize="20" TextWrapping="Wrap" />
+                                    <TextBlock x:Name="StepDescription" FontSize="14" LineHeight="21" TextWrapping="Wrap" />
+                                    <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" />
+                                    <StackPanel x:Name="TraversalState" Spacing="8" IsVisible="False">
+                                        <TextBlock x:Name="FrontierTitle" Text="Очередь" Classes="h2" />
+                                        <ItemsControl x:Name="FrontierItems">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Classes="frontierItem" Classes.first="{Binding IsFirst}"
+                                                            Classes.added="{Binding IsNew}" Margin="0,0,8,8" Padding="10,6"
+                                                            MinWidth="56" CornerRadius="8" BorderThickness="1">
+                                                        <StackPanel Spacing="2">
+                                                            <TextBlock Text="{Binding Label}" Classes="mono" FontSize="17"
+                                                                       MaxWidth="136" TextTrimming="CharacterEllipsis"
+                                                                       HorizontalAlignment="Center" ToolTip.Tip="{Binding Label}" />
+                                                            <TextBlock Text="{Binding Caption}" Classes="tiny" IsVisible="{Binding HasCaption}"
+                                                                       HorizontalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock x:Name="FrontierEmpty" Classes="muted" Text="Пусто" IsVisible="False" />
+                                        <TextBlock Text="Уже посещены" Classes="tiny" />
+                                        <TextBlock x:Name="VisitedOrder" Classes="mono" FontSize="19" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </TabItem>
+                        <TabItem Header="Журнал">
+                            <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="Последние действия" Classes="sectionTitle" />
+                                    <ItemsControl x:Name="RecentSteps">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Classes="recentStep" Classes.current="{Binding IsCurrent}" CornerRadius="6" Padding="8,3">
+                                                    <Grid ColumnDefinitions="32,*">
+                                                        <TextBlock Text="{Binding Number}" Classes="tiny mono" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding Title}" TextTrimming="CharacterEllipsis"
+                                                                   ToolTip.Tip="{Binding Title}" VerticalAlignment="Center" />
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock x:Name="RecentEmpty" Text="Здесь появятся шаги обхода." Classes="tiny" IsVisible="False" />
+                                </StackPanel>
+                                <controls:JournalPanel Grid.Row="1" x:Name="Journal" />
+                            </Grid>
+                        </TabItem>
+                        <TabItem Header="Инспектор">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <controls:GraphInspector x:Name="Inspector" />
+                            </ScrollViewer>
+                        </TabItem>
+                        <TabItem Header="Матрица">
+                            <Grid RowDefinitions="*,Auto" Margin="0,5,0,0" RowSpacing="4">
+                                <TextBox x:Name="MatrixBox" AcceptsReturn="True" TextWrapping="NoWrap"
+                                         FontFamily="Cascadia Mono,Consolas,monospace" FontSize="12"
+                                         HorizontalContentAlignment="Left" VerticalContentAlignment="Top"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                         PlaceholderText="Матрица смежности в формате CSV"
+                                         AutomationProperties.Name="Матрица смежности" />
+                                <WrapPanel Grid.Row="1" ItemSpacing="6">
+                                    <Button x:Name="ApplyMatrixButton" Classes="primary small" Content="Применить матрицу" />
+                                    <Button x:Name="ImportCsvButton" Classes="ghost small" Content="Импорт CSV" />
+                                    <Button x:Name="ExportCsvButton" Classes="ghost small" Content="Экспорт CSV" />
+                                </WrapPanel>
+                            </Grid>
+                        </TabItem>
+                        <TabItem Header="Теория">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="Как работает алгоритм" Classes="h2" />
+                                    <TextBlock Text="BFS добавляет найденных соседей в очередь и посещает вершины слоями. DFS хранит путь в стеке и возвращается назад, когда непосещённых соседей больше нет. Порядок просмотра соседей можно задать по меткам или по весу рёбер."
+                                               TextWrapping="Wrap" LineHeight="20" />
+                                </StackPanel>
+                            </ScrollViewer>
+                        </TabItem>
+                    </TabControl>
+                </Grid>
             </Border>
         </Grid>
     </Grid>

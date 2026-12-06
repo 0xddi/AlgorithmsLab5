@@ -130,7 +130,7 @@ public static class MaxFlowAlgorithms
                     result.Steps.Add(new AlgorithmStep
                     {
                         Title = $"Дуга {ends}",
-                        Description = $"Проверяем {kind} дугу {ends}. Остаток = {arc.Residual:0.##} > 0, вершина {Label(arc.To)} ещё не достигнута — добавляем её в очередь на уровень d={level[arc.To]}.",
+                        Description = $"Проверяем {kind} дугу {ends}. Остаток = {arc.Residual:0.##} > 0, вершина {Label(arc.To)} ещё не достигнута - добавляем её в очередь на уровень d={level[arc.To]}.",
                         Hint = "Очередь: " + QueueText(queue),
                         Metrics = $"Макс. поток: {result.MaxFlow:0.##}",
                         Visual = v
@@ -195,7 +195,7 @@ public static class MaxFlowAlgorithms
             result.Steps.Add(new AlgorithmStep
             {
                 Title = "Дополняющий путь найден",
-                Description = $"BFS нашёл путь {pathText}. Он состоит из {arcsPath.Count} дуг остаточной сети; это значит, что поток вдоль прямых дуг можно увеличить, а вдоль обратных — уменьшить.",
+                Description = $"BFS нашёл путь {pathText}. Он состоит из {arcsPath.Count} дуг остаточной сети; это значит, что поток вдоль прямых дуг можно увеличить, а вдоль обратных - уменьшить.",
                 Hint = pathText,
                 Metrics = $"Макс. поток: {result.MaxFlow:0.##}",
                 Visual = pathVisual

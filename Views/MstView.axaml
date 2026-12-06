@@ -2,174 +2,137 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:GraphLab.Controls"
              x:Class="GraphLab.Views.MstView">
-    <Grid RowDefinitions="Auto,*" Margin="18,12,18,14">
-        <Border Classes="taskHeader">
-            <Grid ColumnDefinitions="Auto,*,Auto">
-                <Border Classes="numberBadge">
-                    <TextBlock Text="03" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                </Border>
-                <StackPanel Grid.Column="1" Margin="14,0,16,0" Spacing="4">
-                    <StackPanel Orientation="Horizontal" Spacing="10">
-                        <TextBlock Text="Остовное дерево" Classes="h1" FontSize="30" />
-                        <Border Classes="pill" VerticalAlignment="Center">
-                            <TextBlock Text="Краскал · Прим" Classes="tiny" Foreground="{StaticResource TextMutedBrush}" />
-                        </Border>
-                    </StackPanel>
-                    <TextBlock Classes="muted" TextWrapping="Wrap"
-                               Text="Редактор взвешенного графа и пошаговое построение остовного дерева. Сравните Краскала и Прима, включите режим максимального дерева, сохраните граф и готовое дерево в отдельные файлы." />
-                </StackPanel>
-                <StackPanel Grid.Column="2" Spacing="5" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <Border Classes="pill"><TextBlock Text="жадные алгоритмы · union-find" Classes="tiny" /></Border>
-                    <Border Classes="pill"><TextBlock Text="сохранение графа и MST" Classes="tiny" /></Border>
-                </StackPanel>
-            </Grid>
-        </Border>
+    <Grid RowDefinitions="Auto,*" Margin="20,14" RowSpacing="12">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <TextBlock Text="Остовное дерево" Classes="h1" />
+                <TextBlock Text="Краскал и Прим" Classes="muted" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <Button x:Name="LoadGraphButton" Classes="small" Content="Открыть граф" />
+                <Button x:Name="SaveGraphButton" Classes="small" Content="Сохранить граф" />
+                <Button x:Name="LoadTreeButton" Classes="small" Content="Открыть дерево" />
+                <Button x:Name="SaveTreeButton" Classes="small" Content="Сохранить дерево" />
+            </StackPanel>
+        </Grid>
 
-        <Grid Grid.Row="1" ColumnDefinitions="*,428" Margin="0,12,0,0">
-            <Grid RowDefinitions="Auto,*">
-                <Border Classes="card" Padding="10">
-                    <controls:GraphToolbox x:Name="Toolbar" />
-                </Border>
-
-                <Border Grid.Row="1" Classes="canvasCard" Margin="0,10,0,0">
+        <Grid Grid.Row="1" ColumnDefinitions="*,390" ColumnSpacing="12">
+            <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
+                <controls:GraphToolbox x:Name="Toolbar" />
+                <Border Grid.Row="1" Classes="canvasCard">
                     <Grid>
                         <controls:GraphView x:Name="GraphCanvas" />
                         <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12" Classes="hintPill">
                             <StackPanel Orientation="Horizontal" Spacing="12">
                                 <StackPanel Orientation="Horizontal" Spacing="5">
-                                    <Border Width="9" Height="9" CornerRadius="5" Background="{StaticResource GraphActiveBrush}" VerticalAlignment="Center" />
+                                    <Border Width="9" Height="9" CornerRadius="5" Background="{DynamicResource GraphActiveBrush}" VerticalAlignment="Center" />
                                     <TextBlock Text="рассматриваем" Classes="tiny onCanvas" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Spacing="5">
-                                    <Border Width="9" Height="9" CornerRadius="5" Background="{StaticResource GraphAcceptedBrush}" VerticalAlignment="Center" />
+                                    <Border Width="9" Height="9" CornerRadius="5" Background="{DynamicResource GraphAcceptedBrush}" VerticalAlignment="Center" />
                                     <TextBlock Text="в дереве" Classes="tiny onCanvas" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Spacing="5">
-                                    <Border Width="9" Height="9" CornerRadius="5" Background="{StaticResource GraphRejectedBrush}" VerticalAlignment="Center" />
+                                    <Border Width="9" Height="9" CornerRadius="5" Background="{DynamicResource GraphRejectedBrush}" VerticalAlignment="Center" />
                                     <TextBlock Text="отклонено (цикл)" Classes="tiny onCanvas" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Spacing="5">
-                                    <Border Width="9" Height="9" CornerRadius="5" Background="{StaticResource GraphFrontierBrush}" VerticalAlignment="Center" />
+                                    <Border Width="9" Height="9" CornerRadius="5" Background="{DynamicResource GraphFrontierBrush}" VerticalAlignment="Center" />
                                     <TextBlock Text="старт Прима" Classes="tiny onCanvas" />
                                 </StackPanel>
                             </StackPanel>
                         </Border>
                         <Border HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12" Classes="hintPill" MaxWidth="780">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock Text="●" Foreground="{StaticResource GraphActiveBrush}" VerticalAlignment="Center" />
+                                <TextBlock Text="●" Foreground="{DynamicResource GraphActiveBrush}" VerticalAlignment="Center" />
                                 <TextBlock x:Name="CanvasHint" Text="Постройте остовное дерево, чтобы увидеть шаги." Classes="tiny onCanvas" TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>
                     </Grid>
                 </Border>
-            </Grid>
-
-            <Grid Grid.Column="1" RowDefinitions="1.2*,*,Auto" Margin="12,0,0,0">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <StackPanel Spacing="10">
-                        <Border Classes="card">
-                            <StackPanel Spacing="8">
-                                <TextBlock Text="ПАРАМЕТРЫ ОСТОВНОГО ДЕРЕВА" Classes="sectionTitle" />
-                                <Grid ColumnDefinitions="*,*">
-                                    <StackPanel Spacing="4" Margin="0,0,5,0">
-                                        <TextBlock Text="Алгоритм" Classes="tiny" />
-                                        <ComboBox x:Name="AlgorithmBox" SelectedIndex="0">
-                                            <ComboBoxItem Content="Краскал (Kruskal)" />
-                                            <ComboBoxItem Content="Прим (Prim)" />
-                                        </ComboBox>
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="1" Spacing="4" Margin="5,0,0,0">
-                                        <TextBlock Text="Старт (только для Прима)" Classes="tiny" />
-                                        <ComboBox x:Name="StartBox">
-                                            <ComboBox.ItemTemplate>
-                                                <DataTemplate>
-                                                    <TextBlock Text="{Binding Label}" />
-                                                </DataTemplate>
-                                            </ComboBox.ItemTemplate>
-                                        </ComboBox>
-                                    </StackPanel>
-                                </Grid>
-                                <CheckBox x:Name="MaximumCheckBox" Content="Максимальное остовное дерево (по весу)"
-                                          ToolTip.Tip="Сортировка рёбер по убыванию / выбор максимального ребра разреза" />
-                                <Button x:Name="BuildTreeButton" Classes="primary" Content="Построить остовное дерево"
-                                        HorizontalAlignment="Stretch" Padding="14,9" />
-                                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="6" RowSpacing="6">
-                                    <Button x:Name="LoadGraphButton" Classes="ghost small" Content="Открыть граф" />
-                                    <Button x:Name="SaveGraphButton" Grid.Column="1" Classes="ghost small" Content="Сохранить граф" />
-                                    <Button x:Name="LoadTreeButton" Grid.Row="1" Classes="ghost small" Content="Открыть дерево" />
-                                    <Button x:Name="SaveTreeButton" Grid.Row="1" Grid.Column="1" Classes="ghost small" Content="Сохранить дерево" />
-                                </Grid>
-                                <Expander Header="Как работают Краскал и Прим? (теория)" FontSize="12">
-                                    <TextBlock Classes="muted" TextWrapping="Wrap" Margin="0,6,0,0" LineHeight="18"
-                                               Text="Краскал сортирует все рёбра по весу и добавляет очередное ребро, если его концы лежат в разных компонентах связности (проверка цикла через систему непересекающихся множеств, union-find). Прим начинает с одной вершины и на каждом шаге добавляет минимальное ребро, пересекающее границу уже построенного дерева. Оба алгоритма жадные и дают минимальное остовное дерево для связного графа; при выборе рёбер в обратном порядке получается максимальное остовное дерево. Сложность Краскала — O(E log E), Прима с простым выбором — O(V²)." />
-                                </Expander>
-                            </StackPanel>
-                        </Border>
-
-                    </StackPanel>
-                </ScrollViewer>
-
-                <TabControl Grid.Row="1" Classes="detailsTabs" Margin="0,10,0,0">
-                    <TabItem Header="Рёбра остова">
-                    <Border Classes="card">
-                        <Grid RowDefinitions="Auto,Auto,*">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Text="ВЫБРАННЫЕ РЁБРА" Classes="sectionTitle" />
-                                <TextBlock x:Name="TreeCountText" Grid.Column="1" Classes="tiny" Text="0 рёбер" />
-                            </Grid>
-                            <Grid Grid.Row="1" ColumnDefinitions="1.4*,0.7*,1*" Margin="0,8,0,4">
-                                <TextBlock Text="Ребро" Classes="tiny" Foreground="{StaticResource TextMutedBrush}" />
-                                <TextBlock Grid.Column="1" Text="Вес" Classes="tiny" Foreground="{StaticResource TextMutedBrush}" />
-                                <TextBlock Grid.Column="2" Text="Сумма" Classes="tiny" Foreground="{StaticResource TextMutedBrush}" />
-                            </Grid>
-                            <Border Grid.Row="2" Background="{StaticResource CanvasBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
-                                    CornerRadius="9" Padding="8,6">
-                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                                    <ItemsControl x:Name="TreeItems">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <Grid ColumnDefinitions="1.4*,0.7*,1*" Margin="0,2">
-                                                    <TextBlock Text="{Binding A}" Classes="mono" FontSize="11" />
-                                                    <TextBlock Grid.Column="1" Text="{Binding B}" Classes="mono" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
-                                                    <TextBlock Grid.Column="2" Text="{Binding C}" Classes="mono" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
-                                                </Grid>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </ScrollViewer>
-                            </Border>
-                        </Grid>
-                    </Border>
-                    </TabItem>
-                    <TabItem Header="Журнал">
-                        <controls:JournalPanel x:Name="Journal" />
-                    </TabItem>
-                    <TabItem Header="Инспектор">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                            <controls:GraphInspector x:Name="Inspector" />
-                        </ScrollViewer>
-                    </TabItem>
-                </TabControl>
-
-                <Border Grid.Row="2" Classes="card" Margin="0,10,0,0">
-                    <StackPanel Spacing="8">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Text="УПРАВЛЕНИЕ ДЕМОНСТРАЦИЕЙ" Classes="sectionTitle" VerticalAlignment="Center" />
-                            <Border Grid.Column="1" Classes="pill" Padding="8,2">
-                                <TextBlock Text="анимация" Classes="tiny" Foreground="{StaticResource TextMutedBrush}" />
-                            </Border>
-                        </Grid>
-                        <controls:PlaybackBar x:Name="Playback" />
-                        <Border Background="{StaticResource CanvasBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="9" Padding="10,7">
-                            <StackPanel Spacing="2">
-                                <TextBlock Text="ИТОГ" Classes="tiny" Foreground="{StaticResource TextMutedBrush}" />
-                                <TextBlock x:Name="ResultText" Text="Постройте дерево, чтобы увидеть суммарный вес." Classes="metric" TextWrapping="Wrap" FontSize="12.5" />
-                            </StackPanel>
-                        </Border>
-                        <TextBlock x:Name="NoticeText" Classes="tiny" TextWrapping="Wrap" IsVisible="False" />
-                    </StackPanel>
+                <Border Grid.Row="2" Classes="card" Padding="12,8">
+                    <controls:PlaybackBar x:Name="Playback" />
                 </Border>
             </Grid>
+
+            <Border Grid.Column="1" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1,0,0,0" Padding="12,0,0,0">
+                <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                    <StackPanel Spacing="8">
+                        <Grid ColumnDefinitions="*,*">
+                            <StackPanel Spacing="4" Margin="0,0,5,0">
+                                <TextBlock Text="Алгоритм" Classes="tiny" />
+                                <ComboBox HorizontalAlignment="Stretch" x:Name="AlgorithmBox" SelectedIndex="0">
+                                    <ComboBoxItem Content="Краскал (Kruskal)" />
+                                    <ComboBoxItem Content="Прим (Prim)" />
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4" Margin="5,0,0,0">
+                                <TextBlock Text="Старт Прима" Classes="tiny" />
+                                <ComboBox HorizontalAlignment="Stretch" x:Name="StartBox">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Label}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
+                        <CheckBox x:Name="MaximumCheckBox" Content="Максимальный вес"
+                                  ToolTip.Tip="Сортировка рёбер по убыванию / выбор максимального ребра разреза" />
+                        <Button x:Name="BuildTreeButton" Classes="primary" Content="Построить остовное дерево"
+                                HorizontalAlignment="Stretch" Padding="14,9" />
+                        <TextBlock x:Name="ResultText" Text="Постройте дерево, чтобы увидеть суммарный вес." Classes="metric" TextWrapping="Wrap" />
+                        <TextBlock x:Name="NoticeText" Classes="tiny" TextWrapping="Wrap" IsVisible="False" />
+                    </StackPanel>
+                    <TabControl Grid.Row="1" Classes="detailsTabs" Padding="0">
+                        <TabItem Header="Рёбра остова">
+                            <Grid RowDefinitions="Auto,Auto,*">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Выбранные рёбра" Classes="sectionTitle" />
+                                    <TextBlock x:Name="TreeCountText" Grid.Column="1" Classes="tiny" Text="0 рёбер" />
+                                </Grid>
+                                <Grid Grid.Row="1" ColumnDefinitions="1.4*,0.7*,1*" Margin="0,8,0,4">
+                                    <TextBlock Text="Ребро" Classes="tiny" Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBlock Grid.Column="1" Text="Вес" Classes="tiny" Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBlock Grid.Column="2" Text="Сумма" Classes="tiny" Foreground="{DynamicResource TextMutedBrush}" />
+                                </Grid>
+                                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                        <ItemsControl x:Name="TreeItems">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid ColumnDefinitions="1.4*,0.7*,1*" Margin="0,3">
+                                                        <TextBlock Text="{Binding A}" Classes="mono" FontSize="12" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding B}" Classes="mono" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                                                        <TextBlock Grid.Column="2" Text="{Binding C}" Classes="mono" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+                                <TextBlock Grid.Row="2" Text="Рёбра появятся по мере построения остова." Classes="muted"
+                                           TextWrapping="Wrap" IsVisible="{Binding !#TreeItems.ItemCount}" />
+                            </Grid>
+                        </TabItem>
+                        <TabItem Header="Журнал">
+                            <controls:JournalPanel x:Name="Journal" />
+                        </TabItem>
+                        <TabItem Header="Инспектор">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <controls:GraphInspector x:Name="Inspector" />
+                            </ScrollViewer>
+                        </TabItem>
+                        <TabItem Header="Теория">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="Как работает алгоритм" Classes="h2" />
+                                    <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="21"
+                                               Text="Краскал сортирует все рёбра по весу и добавляет очередное ребро, если его концы лежат в разных компонентах связности (проверка цикла через систему непересекающихся множеств, union-find). Прим начинает с одной вершины и на каждом шаге добавляет минимальное ребро, пересекающее границу уже построенного дерева. Оба алгоритма жадные и дают минимальное остовное дерево для связного графа; при выборе рёбер в обратном порядке получается максимальное остовное дерево. Сложность Краскала - O(E log E), Прима с простым выбором - O(V²)." />
+                                </StackPanel>
+                            </ScrollViewer>
+                        </TabItem>
+                    </TabControl>
+                </Grid>
+            </Border>
         </Grid>
     </Grid>
 </UserControl>

@@ -84,7 +84,7 @@ public static class TraversalAlgorithms
         result.Steps.Add(new AlgorithmStep
         {
             Title = "Инициализация BFS",
-            Description = $"Обход в ширину начинается из вершины {start.Label}. Она помечена как обнаруженная и добавлена в очередь. BFS сначала посещает всех соседей старта, затем соседей их соседей — то есть движется «слоями».",
+            Description = $"Обход в ширину начинается из вершины {start.Label}. Она помечена как обнаруженная и добавлена в очередь. BFS сначала посещает всех соседей старта, затем соседей их соседей - то есть движется «слоями».",
             Hint = $"Очередь: {start.Label}",
             TraversalFrontier = queue.ToArray(),
             Metrics = $"Посещено: 0 / {n}",
@@ -145,7 +145,7 @@ public static class TraversalAlgorithms
                 result.Steps.Add(new AlgorithmStep
                 {
                     Title = $"Найдена вершина {v.Label}",
-                    Description = $"Из вершины {uNode.Label} по ребру {uNode.Label}—{v.Label} (вес {edge.Weight:0.##}) обнаружена новая вершина {v.Label}. Помещаем её в очередь. Ребро входит в дерево обхода.",
+                    Description = $"Из вершины {uNode.Label} по ребру {uNode.Label}-{v.Label} (вес {edge.Weight:0.##}) обнаружена новая вершина {v.Label}. Помещаем её в очередь. Ребро входит в дерево обхода.",
                     Hint = "Очередь: " + string.Join(", ", queue.Select(x => NodeLabel(graph, x))),
                     TraversalFrontier = queue.ToArray(),
                     Metrics = $"Обнаружено: {discovered.Count} / {n}",
@@ -164,7 +164,7 @@ public static class TraversalAlgorithms
                 result.Steps.Add(new AlgorithmStep
                 {
                     Title = "Компонента завершена",
-                    Description = $"Из вершины {start.Label} достижимы не все вершины. Например, {node.Label} осталась непосещённой — значит, граф несвязный относительно стартовой вершины.",
+                    Description = $"Из вершины {start.Label} достижимы не все вершины. Например, {node.Label} осталась непосещённой - значит, граф несвязный относительно стартовой вершины.",
                     Hint = "Обход завершён",
                     Metrics = $"Посещено: {visited.Count} / {n}",
                     Visual = new StepVisual
@@ -208,7 +208,7 @@ public static class TraversalAlgorithms
         result.Steps.Add(new AlgorithmStep
         {
             Title = "Инициализация DFS",
-            Description = $"Обход в глубину начинается из вершины {start.Label}. Она помещена в стек. DFS идёт как можно дальше по первому направлению, и только когда идти некуда — возвращается назад.",
+            Description = $"Обход в глубину начинается из вершины {start.Label}. Она помещена в стек. DFS идёт как можно дальше по первому направлению, и только когда идти некуда - возвращается назад.",
             Hint = $"Стек: {start.Label}",
             TraversalFrontier = new[] { start.Id },
             Metrics = $"Посещено: 0 / {n}",

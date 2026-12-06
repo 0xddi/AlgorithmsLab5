@@ -238,7 +238,7 @@ public static class GraphIO
                 .ToList();
 
         if (labels.Count < dataRows.Count)
-            throw new InvalidDataException($"В заголовке {labels.Count} вершин, а строк данных — {dataRows.Count}.");
+            throw new InvalidDataException($"В заголовке {labels.Count} вершин, а строк данных - {dataRows.Count}.");
         if (labels.Count > 100) throw new InvalidDataException("Слишком большая матрица (максимум 100 вершин).");
 
         int n = labels.Count;

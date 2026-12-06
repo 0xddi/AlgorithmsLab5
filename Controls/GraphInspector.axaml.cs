@@ -88,7 +88,7 @@ public partial class GraphInspector : UserControl
             var from = model.FindNode(edge.From)?.Label ?? "?";
             var to = model.FindNode(edge.To)?.Label ?? "?";
             bool directed = model.Directed;
-            EdgeTitle.Text = directed ? $"{from} → {to}" : $"{from} — {to}";
+            EdgeTitle.Text = directed ? $"{from} → {to}" : $"{from} - {to}";
             var value = model.GetValue(edge, _valueKind);
             if (Math.Abs((double)(EdgeValueBox.Value ?? 0) - value) > 0.0001)
                 EdgeValueBox.Value = (decimal)value;
@@ -119,7 +119,7 @@ public partial class GraphInspector : UserControl
                 if (canvas.Model is { } model)
                 {
                     var labels = model.Nodes.ToDictionary(item => item.Id, item => item.Label);
-                    string separator = model.Directed ? " → " : " — ";
+                    string separator = model.Directed ? " → " : " - ";
                     _options = model.Nodes.Select(item => new ElementOption(item.Id, false, $"Вершина {item.Label}"))
                         .Concat(model.Edges.Select(item => new ElementOption(item.Id, true,
                             $"Ребро {labels.GetValueOrDefault(item.From, "?")}{separator}{labels.GetValueOrDefault(item.To, "?")}")))
