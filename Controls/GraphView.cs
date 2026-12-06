@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using Avalonia;
@@ -31,6 +32,8 @@ public enum EdgeLabelKind
 public sealed class GraphView : Control
 {
     private const double NodeRadius = 26;
+    private static readonly TimeSpan FrameInterval = TimeSpan.FromMilliseconds(16);
+    private static readonly TimeSpan IdleInterval = TimeSpan.FromMilliseconds(33);
     private static readonly Typeface UiTypeface = new("Inter", FontStyle.Normal, FontWeight.SemiBold);
     private static readonly Typeface UiRegular = new("Inter", FontStyle.Normal, FontWeight.Normal);
     private static readonly Typeface MonoTypeface = new("Cascadia Mono", FontStyle.Normal, FontWeight.SemiBold);
@@ -57,6 +60,9 @@ public sealed class GraphView : Control
     private GraphEditMode _editMode = GraphEditMode.Select;
     private EdgeLabelKind _edgeLabelKind = EdgeLabelKind.Weight;
     private StepVisual? _visual;
+    private StepVisual? _previousVisual;
+    private long _highlightStarted;
+    private double _highlightProgress = 1;
     private GraphNode? _selectedNode;
     private GraphEdge? _selectedEdge;
     private Guid? _pendingFrom;
@@ -79,10 +85,9 @@ public sealed class GraphView : Control
         Cursor = ArrowCursor;
         _timer = new DispatcherTimer
         {
-            Interval = TimeSpan.FromMilliseconds(33)
+            Interval = IdleInterval
         };
         _timer.Tick += OnTimerTick;
-        _timer.Start();
     }
 
     public event Action<string>? GraphEdited;
@@ -109,7 +114,7 @@ public sealed class GraphView : Control
             _selectedEdge = null;
             _pendingFrom = null;
             _dragNode = null;
-            _visual = null;
+            ClearVisual();
             SelectionChanged?.Invoke(this, EventArgs.Empty);
             StatusMessage?.Invoke("Холст готов. Выберите режим редактирования или запустите алгоритм.");
             InvalidateVisual();
@@ -170,12 +175,27 @@ public sealed class GraphView : Control
 
     public void SetVisual(StepVisual? visual)
     {
+        if (ReferenceEquals(_visual, visual)) return;
+        if (visual is null)
+        {
+            ClearVisual();
+            return;
+        }
+        if (MotionSettings.Enabled)
+        {
+            _previousVisual = _visual;
+            _highlightStarted = Stopwatch.GetTimestamp();
+            _highlightProgress = 0;
+            _timer.Interval = FrameInterval;
+        }
         _visual = visual;
         InvalidateVisual();
     }
 
     public void ClearVisual()
     {
+        _previousVisual = null;
+        _highlightProgress = 1;
         _visual = null;
         InvalidateVisual();
     }
@@ -239,6 +259,11 @@ public sealed class GraphView : Control
     {
         MarkUnsaved();
         _model?.NotifyChanged();
+        if (!MotionSettings.Enabled && _model is not null)
+        {
+            foreach (var node in _model.Nodes)
+                _displayPositions[node.Id] = new Point(node.X, node.Y);
+        }
         StatusMessage?.Invoke(message);
         InvalidateVisual();
     }
@@ -267,7 +292,15 @@ public sealed class GraphView : Control
 
     private void OnTimerTick(object? sender, EventArgs e)
     {
-        _phase += 0.033;
+        _phase += _timer.Interval.TotalSeconds;
+        bool highlighting = _highlightProgress < 1;
+        if (highlighting)
+        {
+            double elapsed = Math.Clamp(Stopwatch.GetElapsedTime(_highlightStarted).TotalMilliseconds / 180, 0, 1);
+            _highlightProgress = 1 - (1 - elapsed) * (1 - elapsed);
+        }
+        bool fast = _highlightProgress < 1;
+        if (!fast) _previousVisual = null;
         if (_model is null) return;
 
         bool moving = false;
@@ -292,12 +325,10 @@ public sealed class GraphView : Control
         }
 
         bool animated = _pendingFrom.HasValue || _dragNode is not null;
-        if (_visual is not null)
-        {
-            animated |= _visual.ActiveNodes.Count > 0 || _visual.PathEdges.Count > 0 ||
-                        _visual.PathNodes.Count > 0 || _visual.ActiveEdges.Count > 0;
-        }
-        if (moving || animated) InvalidateVisual();
+        animated |= _visual is not null && (_visual.PathEdges.Count > 0 || _visual.ActiveEdges.Count > 0);
+        var interval = moving || fast ? FrameInterval : IdleInterval;
+        if (_timer.Interval != interval) _timer.Interval = interval;
+        if (moving || animated || highlighting) InvalidateVisual();
     }
 
     protected override void OnDetachedFromVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
@@ -309,7 +340,7 @@ public sealed class GraphView : Control
     protected override void OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        _timer.Start();
+        if (MotionSettings.Enabled) _timer.Start();
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
@@ -697,8 +728,13 @@ public sealed class GraphView : Control
 
             if (glow)
             {
-                var glowBrush = new SolidColorBrush(Color.FromArgb(42, color.R, color.G, color.B));
-                var glowPen = new Pen(glowBrush, width + 7, dash, PenLineCap.Round);
+                bool entering = !isSelected && _highlightProgress < 1 &&
+                    (isPath && _previousVisual?.PathEdges.Contains(edge.Id) != true ||
+                     isActive && _previousVisual?.ActiveEdges.Contains(edge.Id) != true ||
+                     isAccepted && _previousVisual?.AcceptedEdges.Contains(edge.Id) != true);
+                double progress = entering ? _highlightProgress : 1;
+                var glowBrush = new SolidColorBrush(Color.FromArgb((byte)(42 * progress), color.R, color.G, color.B));
+                var glowPen = new Pen(glowBrush, width + 3 + 4 * progress, dash, PenLineCap.Round);
                 DrawEdgeStroke(context, glowPen, g);
             }
 
@@ -725,7 +761,7 @@ public sealed class GraphView : Control
                 context.DrawGeometry(brush, null, geo);
             }
 
-            if (isPath)
+            if (isPath && MotionSettings.Enabled)
             {
                 DrawFlowParticles(context, g);
             }
@@ -815,14 +851,17 @@ public sealed class GraphView : Control
 
             if (isActive || isPending)
             {
-                double pulse = radius + 5 + 4 * (0.5 + 0.5 * Math.Sin(_phase * 4.2 + node.Id.GetHashCode() % 10));
-                var pulseBrush = new SolidColorBrush(Color.FromArgb(150, ActiveColor.R, ActiveColor.G, ActiveColor.B));
+                double progress = isActive && _previousVisual?.ActiveNodes.Contains(node.Id) != true
+                    ? _highlightProgress : 1;
+                double pulse = radius + 3 + 4 * progress;
+                var pulseBrush = new SolidColorBrush(Color.FromArgb((byte)(150 * progress), ActiveColor.R, ActiveColor.G, ActiveColor.B));
                 context.DrawEllipse(null, new Pen(pulseBrush, 1.8), center, pulse, pulse);
             }
             else if (isPath)
             {
-                var pathRing = new SolidColorBrush(Color.FromArgb(90, PathColor.R, PathColor.G, PathColor.B));
-                context.DrawEllipse(null, new Pen(pathRing, 2), center, radius + 4, radius + 4);
+                double progress = _previousVisual?.PathNodes.Contains(node.Id) == true ? 1 : _highlightProgress;
+                var pathRing = new SolidColorBrush(Color.FromArgb((byte)(90 * progress), PathColor.R, PathColor.G, PathColor.B));
+                context.DrawEllipse(null, new Pen(pathRing, 2), center, radius + 2 + 2 * progress, radius + 2 + 2 * progress);
             }
 
             var shadowBrush = new SolidColorBrush(Color.FromArgb(100, 0, 0, 0));

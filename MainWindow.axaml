@@ -26,10 +26,11 @@
                                 </ScrollViewer>
                             </Grid>
                         </Border>
-                        <ContentPresenter x:Name="PART_SelectedContentHost" Grid.Row="1"
-                                          HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
-                                          Content="{TemplateBinding SelectedContent}"
-                                          ContentTemplate="{TemplateBinding SelectedContentTemplate}" />
+                        <TransitioningContentControl Grid.Row="1" ClipToBounds="True"
+                                                     HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                                                     Content="{TemplateBinding SelectedContent}"
+                                                     ContentTemplate="{TemplateBinding SelectedContentTemplate}"
+                                                     PageTransition="{TemplateBinding PageTransition}" />
                     </Grid>
                 </ControlTemplate>
             </TabControl.Template>
