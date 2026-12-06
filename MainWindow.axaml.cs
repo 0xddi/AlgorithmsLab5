@@ -13,6 +13,7 @@ public partial class MainWindow : Window
 {
     public MainWindow()
     {
+        Classes.Set("motion", MotionSettings.Enabled);
         InitializeComponent();
         AddHandler(KeyDownEvent, OnWindowKeyDown, RoutingStrategies.Tunnel);
     }
