@@ -60,7 +60,7 @@ public static class ShortestPathAlgorithms
             return set;
         }
 
-        List<TableRow> Table()
+        List<TableRow> Table(Guid? changedVertex = null, string? predecessorChange = null)
         {
             return graph.Nodes
                 .OrderBy(x => x.Label, StringComparer.CurrentCultureIgnoreCase)
@@ -76,7 +76,8 @@ public static class ShortestPathAlgorithms
                         B = DistText(d),
                         BFontSize = double.IsPositiveInfinity(d) ? 17 : 13,
                         C = prev.TryGetValue(node.Id, out var p) ? Label(p.Node) : null,
-                        D = status
+                        D = status,
+                        PredecessorChange = node.Id == changedVertex ? predecessorChange : null
                     };
                 }).ToList();
         }
@@ -163,12 +164,12 @@ public static class ShortestPathAlgorithms
                 double old = dist[v.Id];
                 double candidate = dist[u] + edge.Weight;
                 bool improved = candidate < old - 1e-9;
-                string? predecessorWrite = null;
+                string? predecessorChange = null;
                 if (improved)
                 {
-                    predecessorWrite = prev.TryGetValue(v.Id, out var previous)
-                        ? $"Обновляем prev({v.Label}): {Label(previous.Node)} → {uNode.Label}."
-                        : $"Записываем prev({v.Label}) = {uNode.Label}.";
+                    predecessorChange = prev.TryGetValue(v.Id, out var previous)
+                        ? $"{Label(previous.Node)} → {uNode.Label}"
+                        : "Записан";
                     dist[v.Id] = candidate;
                     prev[v.Id] = (u, edge);
                 }
@@ -197,8 +198,7 @@ public static class ShortestPathAlgorithms
                     Hint = improved ? $"d({v.Label}) = {dist[v.Id]:0.##}" : $"d({v.Label}) остаётся {DistText(dist[v.Id])}",
                     Metrics = $"Текущая вершина: {uNode.Label} · обработано {finalized.Count} / {n}",
                     Visual = visual,
-                    PredecessorWrite = predecessorWrite,
-                    Table = Table()
+                    Table = Table(v.Id, predecessorChange)
                 });
             }
         }

@@ -11,6 +11,7 @@ public sealed class TableRow
     public string? C { get; init; } = "";
     public string D { get; init; } = "";
     public double BFontSize { get; init; } = 12;
+    public string? PredecessorChange { get; init; }
 }
 
 public sealed class StepVisual
@@ -57,6 +58,5 @@ public sealed class AlgorithmStep
     public StepVisual Visual { get; set; } = new();
     public IReadOnlyList<Guid>? TraversalFrontier { get; init; }
     public string? ReconstructionOrder { get; init; }
-    public string? PredecessorWrite { get; init; }
     public List<TableRow> Table { get; set; } = new();
 }

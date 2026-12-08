@@ -107,16 +107,29 @@
                                 </ScrollViewer>
                                 <StackPanel Grid.Row="3" x:Name="PathDetails" IsVisible="False" Margin="0,12,0,4" Spacing="4">
                                     <TextBlock Text="Сохранённые предшественники" Classes="sectionTitle" />
-                                    <TextBlock x:Name="PredecessorWrite" Classes="accent" TextWrapping="Wrap" />
-                                    <ScrollViewer MaxHeight="110" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                                        <StackPanel Spacing="8">
-                                            <TextBlock x:Name="PredecessorMemory" Classes="mono" TextWrapping="Wrap" />
-                                            <StackPanel x:Name="ReconstructionPanel" IsVisible="False" Spacing="4">
-                                                <TextBlock Text="Порядок восстановления от цели к старту" Classes="sectionTitle" TextWrapping="Wrap" />
-                                                <TextBlock x:Name="ReconstructionText" Classes="mono" TextWrapping="Wrap" />
-                                            </StackPanel>
-                                        </StackPanel>
+                                    <Grid ColumnDefinitions="*,1.5*,1.2*">
+                                        <TextBlock Text="Вершина" Classes="tiny" />
+                                        <TextBlock Grid.Column="1" Text="Предшественник" Classes="tiny" />
+                                        <TextBlock Grid.Column="2" Text="Изменение" Classes="tiny" />
+                                    </Grid>
+                                    <TextBlock x:Name="PredecessorEmpty" Text="Пока нет записей." Classes="tiny" />
+                                    <ScrollViewer MaxHeight="100" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                        <ItemsControl x:Name="PredecessorItems">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid ColumnDefinitions="*,1.5*,1.2*" Margin="0,2">
+                                                        <TextBlock Text="{Binding A}" Classes="mono" FontSize="12" TextWrapping="Wrap" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding C}" Classes="mono" FontSize="12" TextWrapping="Wrap" />
+                                                        <TextBlock Grid.Column="2" Text="{Binding PredecessorChange}" Classes="tiny accent" TextWrapping="Wrap" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
                                     </ScrollViewer>
+                                    <StackPanel x:Name="ReconstructionPanel" IsVisible="False" Margin="0,4,0,0" Spacing="4">
+                                        <TextBlock Text="Порядок восстановления от цели к старту" Classes="sectionTitle" TextWrapping="Wrap" />
+                                        <TextBlock x:Name="ReconstructionText" Classes="mono" TextWrapping="Wrap" />
+                                    </StackPanel>
                                 </StackPanel>
                             </Grid>
                         </TabItem>
