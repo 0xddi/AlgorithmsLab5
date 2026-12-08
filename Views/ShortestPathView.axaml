@@ -80,7 +80,7 @@
                     </StackPanel>
                     <TabControl Grid.Row="1" Classes="detailsTabs" Padding="0">
                         <TabItem Header="Расстояния">
-                            <Grid RowDefinitions="Auto,Auto,*">
+                            <Grid RowDefinitions="Auto,Auto,*,Auto">
                                 <Grid ColumnDefinitions="*,Auto">
                                     <TextBlock Text="Состояние вершин" Classes="sectionTitle" />
                                     <TextBlock x:Name="TableInfo" Grid.Column="1" Classes="tiny" Text="нет данных" />
@@ -92,25 +92,32 @@
                                     <TextBlock Grid.Column="3" Text="Статус" Classes="tiny" Foreground="{DynamicResource TextMutedBrush}" />
                                 </Grid>
                                 <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                                    <StackPanel>
-                                        <ItemsControl x:Name="DistanceItems">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate>
-                                                    <Grid ColumnDefinitions="0.8*,0.7*,0.8*,1.5*" Height="27" Margin="0,3">
-                                                        <TextBlock Text="{Binding A}" Classes="mono" FontSize="12" VerticalAlignment="Center" />
-                                                        <TextBlock Grid.Column="1" Text="{Binding B}" Classes="mono" FontSize="{Binding BFontSize}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
-                                                        <TextBlock Grid.Column="2" Text="{Binding C}" Classes="mono" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
-                                                        <TextBlock Grid.Column="3" Text="{Binding D}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                        <StackPanel x:Name="ReconstructionPanel" IsVisible="False" Margin="0,12,0,4" Spacing="4">
-                                            <TextBlock Text="Порядок восстановления от цели к старту" Classes="sectionTitle" TextWrapping="Wrap" />
-                                            <TextBlock x:Name="ReconstructionText" Classes="mono" TextWrapping="Wrap" />
-                                        </StackPanel>
-                                    </StackPanel>
+                                    <ItemsControl x:Name="DistanceItems">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid ColumnDefinitions="0.8*,0.7*,0.8*,1.5*" Height="27" Margin="0,3">
+                                                    <TextBlock Text="{Binding A}" Classes="mono" FontSize="12" VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding B}" Classes="mono" FontSize="{Binding BFontSize}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="2" Text="{Binding C, TargetNullValue=-}" Classes="mono" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="3" Text="{Binding D}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
                                 </ScrollViewer>
+                                <StackPanel Grid.Row="3" x:Name="PathDetails" IsVisible="False" Margin="0,12,0,4" Spacing="4">
+                                    <TextBlock Text="Сохранённые предшественники" Classes="sectionTitle" />
+                                    <TextBlock x:Name="PredecessorWrite" Classes="accent" TextWrapping="Wrap" />
+                                    <ScrollViewer MaxHeight="110" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                        <StackPanel Spacing="8">
+                                            <TextBlock x:Name="PredecessorMemory" Classes="mono" TextWrapping="Wrap" />
+                                            <StackPanel x:Name="ReconstructionPanel" IsVisible="False" Spacing="4">
+                                                <TextBlock Text="Порядок восстановления от цели к старту" Classes="sectionTitle" TextWrapping="Wrap" />
+                                                <TextBlock x:Name="ReconstructionText" Classes="mono" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </ScrollViewer>
+                                </StackPanel>
                             </Grid>
                         </TabItem>
                         <TabItem Header="Журнал">

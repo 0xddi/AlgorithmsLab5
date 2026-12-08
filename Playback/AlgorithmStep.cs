@@ -8,7 +8,7 @@ public sealed class TableRow
 {
     public string A { get; init; } = "";
     public string B { get; init; } = "";
-    public string C { get; init; } = "";
+    public string? C { get; init; } = "";
     public string D { get; init; } = "";
     public double BFontSize { get; init; } = 12;
 }
@@ -57,5 +57,6 @@ public sealed class AlgorithmStep
     public StepVisual Visual { get; set; } = new();
     public IReadOnlyList<Guid>? TraversalFrontier { get; init; }
     public string? ReconstructionOrder { get; init; }
+    public string? PredecessorWrite { get; init; }
     public List<TableRow> Table { get; set; } = new();
 }

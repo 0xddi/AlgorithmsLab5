@@ -23,7 +23,7 @@ public partial class ShortestPathView : UserControl
         InitializeComponent();
 
         _engine = new PlaybackEngine(ApplyStep);
-        _engine.Changed += UpdateReconstructionOrder;
+        _engine.Changed += UpdatePathDetails;
         Playback.Attach(_engine);
 
         Toolbar.Attach(GraphCanvas, GraphValueKind.Weight, showDirected: true);
@@ -178,9 +178,17 @@ public partial class ShortestPathView : UserControl
         if (!string.IsNullOrWhiteSpace(step.Metrics)) ResultText.Text = step.Metrics;
     }
 
-    private void UpdateReconstructionOrder()
+    private void UpdatePathDetails()
     {
-        var order = _engine.Current?.ReconstructionOrder;
+        var step = _engine.Current;
+        PathDetails.IsVisible = step is not null;
+        var entries = step?.Table.Where(row => row.C is not null).Select(row => $"prev({row.A}) = {row.C}");
+        string memory = entries is null ? "" : string.Join("  ·  ", entries);
+        PredecessorMemory.Text = memory.Length == 0 ? "Пока нет записей." : memory;
+        PredecessorWrite.Text = step?.PredecessorWrite;
+        PredecessorWrite.IsVisible = step?.PredecessorWrite is not null;
+
+        var order = step?.ReconstructionOrder;
         ReconstructionText.Text = order;
         ReconstructionPanel.IsVisible = order is not null;
     }
