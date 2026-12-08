@@ -70,6 +70,10 @@ public static class TraversalAlgorithms
         return graph.FindNode(startId)?.Label ?? "S";
     }
 
+    private static string NeighborOrderText(NeighborOrder order) => order == NeighborOrder.ByLabel
+        ? "по меткам соседей, а при совпадении меток по возрастанию веса ребра"
+        : "по возрастанию веса ребра, а при равных весах по меткам соседей";
+
     private static void BuildBfs(GraphModel graph, GraphNode start, NeighborOrder order, TraversalResult result)
     {
         int n = graph.Nodes.Count;
@@ -117,7 +121,7 @@ public static class TraversalAlgorithms
             result.Steps.Add(new AlgorithmStep
             {
                 Title = $"Извлекаем {uNode.Label} из очереди",
-                Description = $"Вершина {uNode.Label} становится текущей и считается посещённой (порядковый номер {result.Order.Count}). Просматриваем её соседей и добавляем ещё не обнаруженные вершины в конец очереди.",
+                Description = $"Вершина {uNode.Label} стоит первой в очереди, поэтому обрабатываем её следующей. Соседей проверяем {NeighborOrderText(order)}. Уже обнаруженные вершины пропускаем.",
                 Hint = queue.Count == 0 ? "Очередь пуста" : "Очередь: " + string.Join(", ", queue.Select(x => NodeLabel(graph, x))),
                 TraversalFrontier = queue.ToArray(),
                 Metrics = $"Посещено: {visited.Count} / {n}",
@@ -145,7 +149,7 @@ public static class TraversalAlgorithms
                 result.Steps.Add(new AlgorithmStep
                 {
                     Title = $"Найдена вершина {v.Label}",
-                    Description = $"Из вершины {uNode.Label} по ребру {uNode.Label}-{v.Label} (вес {edge.Weight:0.##}) обнаружена новая вершина {v.Label}. Помещаем её в очередь. Ребро входит в дерево обхода.",
+                    Description = $"Ребро {uNode.Label}–{v.Label} (вес {edge.Weight:0.##}) впервые приводит к вершине {v.Label}. Поэтому добавляем её в конец очереди, а ребро включаем в дерево обхода.",
                     Hint = "Очередь: " + string.Join(", ", queue.Select(x => NodeLabel(graph, x))),
                     TraversalFrontier = queue.ToArray(),
                     Metrics = $"Обнаружено: {discovered.Count} / {n}",
@@ -237,7 +241,7 @@ public static class TraversalAlgorithms
                 Title = $"Посещаем {node.Label}",
                 Description = parent is null
                     ? $"Посещаем стартовую вершину {node.Label}. DFS проверяет её соседей в выбранном порядке."
-                    : $"Переходим в {node.Label} по ребру из {parent.Label}. Вершина добавлена в стек. Если непосещённых соседей нет, DFS возвращается к предыдущей вершине.",
+                    : $"Вершина {node.Label} — первый оставшийся непосещённый сосед вершины {parent.Label} при проверке {NeighborOrderText(order)}. Берём ребро {parent.Label}–{node.Label} (вес {parentEdge!.Weight:0.##}) и помещаем {node.Label} на вершину стека.",
                 Hint = stackText,
                 TraversalFrontier = stack.Select(frame => frame.Node.Id).ToArray(),
                 Metrics = $"Посещено: {visited.Count} / {n}",
@@ -261,7 +265,31 @@ public static class TraversalAlgorithms
             while (next < frame.Neighbors.Count && visited.Contains(frame.Neighbors[next].Node.Id))
                 next++;
 
-            if (next == frame.Neighbors.Count) continue;
+            if (next == frame.Neighbors.Count)
+            {
+                if (stack.TryPeek(out var previous))
+                {
+                    var frontier = stack.Select(item => item.Node.Id).ToArray();
+                    result.Steps.Add(new AlgorithmStep
+                    {
+                        Title = $"Возвращаемся к {previous.Node.Label}",
+                        Description = $"У вершины {frame.Node.Label} больше нет непосещённых соседей. Убираем её из стека и продолжаем проверять соседей вершины {previous.Node.Label}, которая теперь находится на вершине стека.",
+                        Hint = "Стек (сверху): " + string.Join(", ", stack.Select(item => item.Node.Label)),
+                        TraversalFrontier = frontier,
+                        Metrics = $"Посещено: {visited.Count} / {n}",
+                        Visual = new StepVisual
+                        {
+                            ActiveNodes = new HashSet<Guid> { previous.Node.Id },
+                            VisitedNodes = new HashSet<Guid>(visited),
+                            FrontierNodes = new HashSet<Guid>(frontier),
+                            AcceptedEdges = new HashSet<Guid>(treeEdges),
+                            NodeTags = new Dictionary<Guid, string>(tags),
+                            NodeBadges = new Dictionary<Guid, string>(badges)
+                        }
+                    });
+                }
+                continue;
+            }
 
             var (neighbor, edge) = frame.Neighbors[next];
             stack.Push((frame.Node, frame.Neighbors, next + 1));

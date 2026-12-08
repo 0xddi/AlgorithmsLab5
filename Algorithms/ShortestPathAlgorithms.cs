@@ -132,12 +132,13 @@ public static class ShortestPathAlgorithms
             };
 
             bool isTarget = u == target.Id;
+            string selectionReason = $"У вершины {uNode.Label} наименьшая конечная оценка d = {dist[u]:0.##} среди незафиксированных. При равных оценках порядок определяют метки.";
             result.Steps.Add(new AlgorithmStep
             {
                 Title = isTarget ? $"Цель {uNode.Label} достигнута" : $"Выбрана вершина {uNode.Label}",
                 Description = isTarget
-                    ? $"Вершина {uNode.Label} имеет минимальную оценку d = {dist[u]:0.##} среди всех незафиксированных. Так как все веса неотрицательны, короче путь до неё уже не станет - цель достигнута."
-                    : $"Среди незафиксированных вершин минимальную оценку имеет {uNode.Label}: d = {dist[u]:0.##}. Фиксируем это расстояние и ослабляем все исходящие из неё рёбра.",
+                    ? $"{selectionReason} Веса неотрицательны, поэтому оценка цели окончательная."
+                    : $"{selectionReason} Фиксируем расстояние и проверяем, улучшит ли путь через эту вершину оценки её незафиксированных соседей.",
                 Hint = isTarget ? "Путь найден, восстанавливаем маршрут" : $"Текущая вершина: {uNode.Label}",
                 Metrics = isTarget ? $"d({uNode.Label}) = {dist[u]:0.##}" : $"Текущая вершина: {uNode.Label}",
                 Visual = selectVisual,
@@ -187,7 +188,7 @@ public static class ShortestPathAlgorithms
                     Title = improved ? $"Улучшение d({v.Label})" : $"Без изменений для {v.Label}",
                     Description = improved
                         ? $"Ребро {uNode.Label}-{v.Label} (вес {edge.Weight:0.##}): d({uNode.Label}) + {edge.Weight:0.##} = {candidate:0.##} < {DistText(old)}. Обновляем расстояние до {v.Label} и запоминаем предыдущую вершину {uNode.Label}."
-                        : $"Ребро {uNode.Label}-{v.Label} (вес {edge.Weight:0.##}): новый вариант {candidate:0.##} не меньше уже известного {DistText(old)}. Расстояние не меняется.",
+                        : $"Ребро {uNode.Label}-{v.Label} (вес {edge.Weight:0.##}): новый вариант {candidate:0.##} не даёт улучшения относительно {DistText(old)}. Сохраняем оценку и прежнего предшественника.",
                     Hint = improved ? $"d({v.Label}) = {dist[v.Id]:0.##}" : $"d({v.Label}) остаётся {DistText(dist[v.Id])}",
                     Metrics = $"Текущая вершина: {uNode.Label} · обработано {finalized.Count} / {n}",
                     Visual = visual,
@@ -244,7 +245,7 @@ public static class ShortestPathAlgorithms
             result.Steps.Add(new AlgorithmStep
             {
                 Title = "Путь не существует",
-                Description = $"Очередь пуста, но вершина {target.Label} так и не была достигнута. Из {start.Label} достижимы вершины: {string.Join(", ", reachable.Select(Label))}. Между стартом и целью нет пути.",
+                Description = $"Среди незафиксированных вершин больше нет конечных оценок. Цель {target.Label} так и не достигнута. Из {start.Label} достижимы вершины: {string.Join(", ", reachable.Select(Label))}.",
                 Hint = "Путь не существует",
                 Metrics = "Кратчайший путь не найден",
                 Visual = new StepVisual

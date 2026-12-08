@@ -98,7 +98,7 @@ public static class MaxFlowAlgorithms
                 result.Steps.Add(new AlgorithmStep
                 {
                     Title = $"Извлекаем {Label(u)}",
-                    Description = $"Вершина {Label(u)} извлечена из очереди. Рассматриваем все дуги остаточной сети с положительным остатком, выходящие из неё.",
+                    Description = $"Вершина {Label(u)} стоит первой в очереди BFS. Проверяем её дуги с положительным остатком по меткам соседей, а при совпадении меток по возрастанию остатка.",
                     Hint = queue.Count == 0 ? "Очередь пуста" : "Очередь: " + QueueText(queue),
                     Metrics = $"Текущий поток: {result.MaxFlow:0.##}",
                     TraversalFrontier = queue.ToArray(),
@@ -125,14 +125,14 @@ public static class MaxFlowAlgorithms
                     v.BackEdges.UnionWith(treeBackEdges);
                     foreach (var (id, d) in level) v.NodeBadges[id] = $"d={d}";
 
-                    string kind = arc.Forward ? "прямая" : "обратная";
+                    string kind = arc.Forward ? "прямую" : "обратную";
                     string ends = arc.Forward
                         ? $"{Label(u)} → {Label(arc.To)}"
                         : $"{Label(u)} → {Label(arc.To)} (по ребру {Label(arc.Edge.To)} → {Label(arc.Edge.From)})";
                     result.Steps.Add(new AlgorithmStep
                     {
                         Title = $"Дуга {ends}",
-                        Description = $"Проверяем {kind} дугу {ends}. Остаток = {arc.Residual:0.##} > 0, вершина {Label(arc.To)} ещё не достигнута - добавляем её в очередь на уровень d={level[arc.To]}.",
+                        Description = $"Берём {kind} дугу {ends}, потому что её остаток положителен ({arc.Residual:G}) и она впервые приводит к вершине {Label(arc.To)}. Запоминаем дугу и ставим вершину в конец очереди на уровень d={level[arc.To]}.",
                         Hint = "Очередь: " + QueueText(queue),
                         Metrics = $"Текущий поток: {result.MaxFlow:0.##}",
                         TraversalFrontier = queue.ToArray(),
@@ -198,7 +198,7 @@ public static class MaxFlowAlgorithms
             result.Steps.Add(new AlgorithmStep
             {
                 Title = "Дополняющий путь найден",
-                Description = $"BFS нашёл путь {pathText}. Он состоит из {arcsPath.Count} дуг остаточной сети; это значит, что поток вдоль прямых дуг можно увеличить, а вдоль обратных - уменьшить.",
+                Description = $"BFS впервые достиг стока на уровне d={arcsPath.Count}, поэтому дополняющий путь {pathText} имеет наименьшее число дуг. На прямых дугах можно увеличить поток, а на обратных уменьшить поток исходного ребра.",
                 Hint = pathText,
                 Metrics = $"Текущий поток: {result.MaxFlow:0.##}",
                 Visual = pathVisual
