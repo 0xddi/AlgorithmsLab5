@@ -78,6 +78,7 @@ public sealed class GraphView : Control
     private double _scale = 1;
     private Point _offset;
     private double _phase;
+    private double _particlePathStartPhase;
     private double _newEdgeValue = 5;
     private long _savedRevision;
     private bool _dialogOpen;
@@ -194,6 +195,8 @@ public sealed class GraphView : Control
             _highlightProgress = 0;
             _timer.Interval = FrameInterval;
         }
+        if (visual.ParticlePath is { Count: > 0 })
+            _particlePathStartPhase = _phase;
         _visual = visual;
         InvalidateVisual();
     }
@@ -1014,6 +1017,11 @@ public sealed class GraphView : Control
     {
         if (_model is null) return;
 
+        var particlePath = _visual?.ParticlePath;
+        var pathGeometry = MotionSettings.Enabled && particlePath is { Count: > 0 }
+            ? new Dictionary<Guid, (Guid From, Point Start, Point End)>()
+            : null;
+
         foreach (var edge in _model.Edges)
         {
             var geometry = GetEdgeGeometry(edge, nodes);
@@ -1120,10 +1128,52 @@ public sealed class GraphView : Control
 
             if (isPath && MotionSettings.Enabled)
             {
-                DrawFlowParticles(context, g, isBack);
+                if (particlePath is null)
+                    DrawFlowParticles(context, g, isBack);
+                else if (pathGeometry is not null && (g.End.X - g.Start.X) * g.Ux + (g.End.Y - g.Start.Y) * g.Uy > 0)
+                    pathGeometry[edge.Id] = (edge.From, g.Start, g.End);
             }
 
             DrawEdgeLabel(context, edge, g, isPath, isActive, isAccepted, isRejected, isBack, isSelected);
+        }
+
+        if (pathGeometry is not null && particlePath is not null)
+        {
+            var core = new SolidColorBrush(Color.FromArgb(230, 236, 254, 255));
+            foreach (var point in GetPathParticlePositions(particlePath, pathGeometry))
+                context.DrawEllipse(core, null, point, 2.8, 2.8);
+        }
+    }
+
+    private IEnumerable<Point> GetPathParticlePositions(
+        IReadOnlyList<(Guid EdgeId, Guid From)> path,
+        IReadOnlyDictionary<Guid, (Guid From, Point Start, Point End)> geometry)
+    {
+        const double speed = 110;
+        const double spacing = 72;
+        double travel = (_phase - _particlePathStartPhase) * speed;
+        double nextParticle = travel % spacing;
+        double offset = 0;
+        Point? previousEnd = null;
+        foreach (var (edgeId, from) in path)
+        {
+            if (!geometry.TryGetValue(edgeId, out var segment)) continue;
+            var (start, end) = segment.From == from ? (segment.Start, segment.End) : (segment.End, segment.Start);
+            if (previousEnd is { } point) offset += double.Hypot(start.X - point.X, start.Y - point.Y);
+            double length = double.Hypot(end.X - start.X, end.Y - start.Y);
+            double endOffset = offset + length;
+
+            // Leave the gap between visible edge segments clear where they meet at a vertex.
+            while (nextParticle < offset) nextParticle += spacing;
+            while (nextParticle <= endOffset && nextParticle <= travel)
+            {
+                double t = (nextParticle - offset) / length;
+                yield return start + (end - start) * t;
+                nextParticle += spacing;
+            }
+
+            offset = endOffset;
+            previousEnd = end;
         }
     }
 

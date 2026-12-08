@@ -207,6 +207,7 @@ public static class ShortestPathAlgorithms
         {
             var path = new List<Guid> { target.Id };
             var pathEdges = new HashSet<Guid>();
+            var particlePath = new List<(Guid EdgeId, Guid From)>();
             var cur = target.Id;
             string reconstructionOrder = target.Label;
             var finalTable = Table();
@@ -217,6 +218,7 @@ public static class ShortestPathAlgorithms
                 string currentLabel = Label(cur);
                 string previousLabel = Label(prevNode);
                 pathEdges.Add(edge.Id);
+                particlePath.Add((edge.Id, prevNode));
                 path.Add(prevNode);
                 reconstructionOrder += $" → {previousLabel}";
                 result.Steps.Add(new AlgorithmStep
@@ -230,6 +232,7 @@ public static class ShortestPathAlgorithms
                         ActiveNodes = new HashSet<Guid> { prevNode },
                         PathNodes = new HashSet<Guid>(path),
                         PathEdges = new HashSet<Guid>(pathEdges),
+                        ParticlePath = Array.Empty<(Guid EdgeId, Guid From)>(),
                         VisitedNodes = finalized,
                         NodeTags = tags,
                         NodeBadges = finalBadges
@@ -240,6 +243,7 @@ public static class ShortestPathAlgorithms
                 cur = prevNode;
             }
             path.Reverse();
+            particlePath.Reverse();
 
             result.Found = true;
             result.Distance = dist[target.Id];
@@ -250,6 +254,7 @@ public static class ShortestPathAlgorithms
             {
                 PathNodes = new HashSet<Guid>(path),
                 PathEdges = new HashSet<Guid>(pathEdges),
+                ParticlePath = particlePath,
                 VisitedNodes = new HashSet<Guid>(finalized),
                 NodeTags = new Dictionary<Guid, string>(tags),
                 NodeBadges = finalBadges
