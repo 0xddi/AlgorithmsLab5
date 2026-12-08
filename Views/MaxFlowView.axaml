@@ -20,29 +20,27 @@
             <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
                 <controls:GraphToolbox x:Name="Toolbar" />
                 <Border Grid.Row="1" Classes="canvasCard">
-                    <Grid>
-                        <controls:GraphView x:Name="GraphCanvas" />
-                        <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12" Classes="hintPill">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <StackPanel Orientation="Horizontal" Spacing="5">
-                                    <Border Width="9" Height="9" CornerRadius="5" Background="{DynamicResource GraphAcceptedBrush}" VerticalAlignment="Center" />
-                                    <TextBlock Text="старт · источник" Classes="tiny onCanvas" />
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Spacing="5">
-                                    <Border Width="9" Height="9" CornerRadius="5" Background="{DynamicResource GraphRejectedBrush}" VerticalAlignment="Center" />
-                                    <TextBlock Text="финиш · сток" Classes="tiny onCanvas" />
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Spacing="5">
-                                    <Border Width="9" Height="9" CornerRadius="5" Background="{DynamicResource GraphPathBrush}" VerticalAlignment="Center" />
-                                    <TextBlock Text="дополняющий путь" Classes="tiny onCanvas" />
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Spacing="5">
-                                    <Border Width="9" Height="9" CornerRadius="5" Background="{DynamicResource GraphFrontierBrush}" VerticalAlignment="Center" />
-                                    <TextBlock Text="обратная дуга" Classes="tiny onCanvas" />
-                                </StackPanel>
-                            </StackPanel>
+                    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="4">
+                        <Border HorizontalAlignment="Left" Margin="12,10,12,0" Classes="hintPill">
+                            <WrapPanel ItemSpacing="11" LineSpacing="4">
+                                <TextBlock Classes="tiny onCanvas"><Run Text="●" Foreground="{DynamicResource GraphAcceptedBrush}" /><Run Text=" Метка S: источник" /></TextBlock>
+                                <TextBlock Classes="tiny onCanvas"><Run Text="●" Foreground="{DynamicResource GraphRejectedBrush}" /><Run Text=" Метка T: сток" /></TextBlock>
+                                <TextBlock Classes="tiny onCanvas"><Run Text="●" Foreground="{DynamicResource GraphActiveBrush}" /><Run Text=" Текущая вершина / дуга" /></TextBlock>
+                                <TextBlock Classes="tiny onCanvas"><Run Text="●" Foreground="{DynamicResource GraphFrontierBrush}" /><Run Text=" В очереди BFS" /></TextBlock>
+                                <TextBlock Classes="tiny onCanvas"><Run Text="●" Foreground="{DynamicResource GraphAcceptedBrush}" /><Run Text=" Обработано / дуга дерева BFS" /></TextBlock>
+                                <TextBlock Classes="tiny onCanvas"><Run Text="┄" Foreground="{DynamicResource GraphFrontierBrush}" /><Run Text=" Обратная дуга BFS" /></TextBlock>
+                                <TextBlock Classes="tiny onCanvas"><Run Text="●" Foreground="{DynamicResource GraphPathBrush}" /><Run Text=" Дополняющий путь" /></TextBlock>
+                                <TextBlock Classes="tiny onCanvas"><Run Text="┄" Foreground="{DynamicResource GraphPathBrush}" /><Run Text=" Обратная дуга пути" /></TextBlock>
+                                <TextBlock Classes="tiny onCanvas"><Run Text="●" Foreground="{DynamicResource GraphMutedPathBrush}" /><Run Text=" Дуга между вершинами пути вне пути" /></TextBlock>
+                                <TextBlock Classes="tiny onCanvas"><Run Text="●" Foreground="{DynamicResource GraphAcceptedBrush}" /><Run Text=" Разрез: сторона S" /></TextBlock>
+                                <TextBlock Classes="tiny onCanvas"><Run Text="●" Foreground="{DynamicResource GraphNeutralBrush}" /><Run Text=" Разрез: сторона T" /></TextBlock>
+                                <TextBlock Classes="tiny onCanvas"><Run Text="┄" Foreground="{DynamicResource GraphRejectedBrush}" /><Run Text=" Дуги разреза S → T" /></TextBlock>
+                                <TextBlock Classes="tiny onCanvas"><Run Text="●" Foreground="{DynamicResource GraphNeutralBrush}" /><Run Text=" Обычные элементы" /></TextBlock>
+                                <TextBlock Classes="tiny onCanvas"><Run Text="○" Foreground="{DynamicResource GraphSelectedBrush}" /><Run Text=" Выбрано" /></TextBlock>
+                            </WrapPanel>
                         </Border>
-                        <Border HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12" Classes="hintPill" MaxWidth="760">
+                        <controls:GraphView Grid.Row="1" x:Name="GraphCanvas" />
+                        <Border Grid.Row="2" HorizontalAlignment="Left" Margin="12,0,12,10" Classes="hintPill" MaxWidth="760">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <TextBlock Text="●" Foreground="{DynamicResource GraphActiveBrush}" VerticalAlignment="Center" />
                                 <TextBlock x:Name="CanvasHint" Text="Выберите источник и сток, затем постройте поток." Classes="tiny onCanvas" TextWrapping="Wrap" />
@@ -51,7 +49,7 @@
                     </Grid>
                 </Border>
                 <Border Grid.Row="2" Classes="card" Padding="12,8">
-                    <controls:PlaybackBar x:Name="Playback" />
+                    <controls:PlaybackBar x:Name="Playback" Classes="guided" />
                 </Border>
             </Grid>
 
@@ -90,6 +88,21 @@
                         <TextBlock x:Name="NoticeText" Classes="tiny" TextWrapping="Wrap" IsVisible="False" />
                     </StackPanel>
                     <TabControl Grid.Row="1" Classes="detailsTabs" Padding="0">
+                        <TabItem Header="Шаг">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel Spacing="10">
+                                    <TextBlock x:Name="StepNumber" Classes="accent" FontSize="13" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="CurrentStepTitle" Text="Постройте поток" Classes="h2" FontSize="20" TextWrapping="Wrap" />
+                                    <controls:TraversalFrontierView x:Name="FrontierView" IsVisible="False" />
+                                    <StackPanel x:Name="CutPanel" Spacing="8" IsVisible="False">
+                                        <TextBlock Text="Минимальный разрез" Classes="sectionTitle" />
+                                        <TextBlock x:Name="CutSourceText" TextWrapping="Wrap" />
+                                        <TextBlock x:Name="CutSinkText" TextWrapping="Wrap" />
+                                        <TextBlock x:Name="CutArcsText" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </TabItem>
                         <TabItem Header="Журнал">
                             <controls:JournalPanel x:Name="Journal" />
                         </TabItem>
@@ -100,12 +113,40 @@
                         </TabItem>
                         <TabItem Header="Теория">
                             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                                <StackPanel Spacing="8">
+                                <StackPanel Spacing="8" Margin="0,0,12,0">
+                                    <TextBlock Text="Основные понятия" Classes="h2" />
+                                    <TextBlock TextWrapping="Wrap" LineHeight="21">
+                                        <Run Text="cap" FontWeight="SemiBold" /><Run Text=" - пропускная способность дуги, то есть предельный поток по ней." />
+                                        <LineBreak />
+                                        <Run Text="flow" FontWeight="SemiBold" /><Run Text=" - текущий поток по дуге. Он лежит между 0 и cap. Метка на дуге показывает flow / cap." />
+                                    </TextBlock>
+                                    <TextBlock TextWrapping="Wrap" LineHeight="21">
+                                        <Run Text="Остаточная сеть" FontWeight="SemiBold" /><Run Text=" показывает, как можно изменить текущий поток. Для каждой исходной дуги прямой остаток cap − flow показывает, сколько можно добавить." />
+                                        <LineBreak />
+                                        <Run Text="Обратная дуга" FontWeight="SemiBold" /><Run Text=" направлена против исходной дуги и имеет остаток flow. Проход по ней отменяет часть отправленного потока и позволяет направить его иначе. Например, при метке 3/8 прямой остаток равен 5, обратный - 3." />
+                                    </TextBlock>
+                                    <TextBlock TextWrapping="Wrap" LineHeight="21">
+                                        <Run Text="BFS" FontWeight="SemiBold" /><Run Text=" - обход в ширину. Источник помещается в очередь. BFS берёт вершину из головы очереди и добавляет в хвост её ещё не обнаруженных соседей по дугам с положительным остатком. Метка d у вершины показывает наименьшее число дуг от источника." />
+                                    </TextBlock>
+                                    <TextBlock TextWrapping="Wrap" LineHeight="21">
+                                        <Run Text="Дополняющий путь" FontWeight="SemiBold" /><Run Text=" - путь из источника в сток по дугам с положительным остатком. BFS находит путь с наименьшим числом дуг." />
+                                        <LineBreak />
+                                        <Run Text="Узкое место" FontWeight="SemiBold" /><Run Text=" - наименьший остаток на этом пути. Он определяет, на сколько можно увеличить общий поток за одну итерацию." />
+                                    </TextBlock>
+                                    <TextBlock TextWrapping="Wrap" LineHeight="21">
+                                        <Run Text="Разрез" FontWeight="SemiBold" /><Run Text=" делит вершины на две стороны: S с источником и T со стоком. Его пропускная способность равна сумме cap исходных дуг, направленных из S в T." />
+                                        <LineBreak />
+                                        <Run Text="Максимальный поток" FontWeight="SemiBold" /><Run Text=" - наибольший возможный чистый поток из источника в сток. В каждой промежуточной вершине входящий и выходящий потоки равны." />
+                                    </TextBlock>
                                     <TextBlock Text="Как работает алгоритм" Classes="h2" />
-                                    <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="21"
-                                               Text="Алгоритм строит остаточную сеть: у каждой дуги есть прямой остаток cap − flow и обратная дуга с остатком flow, позволяющая «отменить» часть потока. С помощью BFS ищется кратчайший по числу дуг дополняющий путь из источника в сток, поток вдоль пути увеличивается на минимальный остаток (узкое место). Процесс повторяется, пока путь существует. По теореме Форда–Фалкерсона полученный поток максимален и равен пропускной способности минимального разреза. Сложность - O(V·E²)." />
-                                    <TextBlock Text="Метки дуг" Classes="h2" />
-                                    <TextBlock Text="На каждой дуге показано «поток / пропускная способность». Бирюзовые дуги входят в дополняющий путь, янтарный пунктир обозначает обратные дуги остаточной сети. Красным выделены рёбра минимального разреза."
+                                    <TextBlock Text="1. Эдмондс–Карп начинает с нулевого потока и запускает BFS по остаточной сети. Текущий поиск заканчивается при обнаружении стока или когда очередь опустеет."
+                                               TextWrapping="Wrap" LineHeight="21" />
+                                    <TextBlock Text="2. Если BFS достиг стока, алгоритм восстанавливает дополняющий путь и находит узкое место δ. Для прямых дуг пути он прибавляет δ к flow, для обратных вычитает δ из flow исходной дуги. Общий поток растёт на δ. С обновлёнными остатками запускается новый BFS."
+                                               TextWrapping="Wrap" LineHeight="21" />
+                                    <TextBlock Text="3. Если очередь опустела, а сток остался недостижимым, алгоритм останавливается. Достижимые в последнем BFS вершины образуют сторону S минимального разреза, остальные - сторону T. Текущий поток максимален и равен пропускной способности этого разреза. Сложность Эдмондса–Карпа - O(V·E²)."
+                                               TextWrapping="Wrap" LineHeight="21" />
+                                    <TextBlock Text="Обозначения на холсте" Classes="h2" />
+                                    <TextBlock Text="Янтарный пунктир в BFS и бирюзовый пунктир на дополняющем пути обозначают проход против стрелки исходной дуги. На последнем шаге зелёные вершины образуют сторону S, серые - сторону T, а красным пунктиром показаны исходные дуги из S в T."
                                                TextWrapping="Wrap" LineHeight="21" />
                                 </StackPanel>
                             </ScrollViewer>

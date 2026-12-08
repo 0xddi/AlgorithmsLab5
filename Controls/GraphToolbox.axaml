@@ -22,13 +22,14 @@
                   ToolTip.Tip="Показывать направленные рёбра и учитывать направление в алгоритмах" />
 
         <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-            <ComboBox x:Name="LayoutBox" Width="132" SelectedIndex="0" AutomationProperties.Name="Раскладка">
+            <ComboBox x:Name="LayoutBox" Width="150" SelectedIndex="0" AutomationProperties.Name="Раскладка">
+                <ComboBoxItem Content="По умолчанию" />
                 <ComboBoxItem Content="По кругу" />
                 <ComboBoxItem Content="Сеткой" />
                 <ComboBoxItem Content="Пружинная" />
             </ComboBox>
             <Button x:Name="LayoutButton" Classes="ghost small" Content="Разложить"
-                    ToolTip.Tip="Красиво расположить вершины (с анимацией)" />
+                    ToolTip.Tip="Применить раскладку. «По умолчанию» восстанавливает исходные позиции вершин." />
             <Button x:Name="SampleButton" Classes="ghost small" Content="Пример"
                     ToolTip.Tip="Загрузить демонстрационный граф" />
             <Button x:Name="ClearButton" Classes="danger small" Content="Очистить"

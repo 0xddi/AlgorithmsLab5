@@ -21,12 +21,17 @@
             <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
                 <controls:GraphToolbox x:Name="Toolbar" />
                 <Border Grid.Row="1" Classes="canvasCard">
-                    <Grid RowDefinitions="*,Auto,Auto" Margin="12,8" RowSpacing="4">
-                        <controls:GraphView x:Name="GraphCanvas" />
-                        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="7">
-                            <Border Width="21" Height="2" Background="{DynamicResource GraphActiveBrush}" VerticalAlignment="Center" />
-                            <TextBlock Text="Ребро текущего шага" Classes="tiny onCanvas" />
-                        </StackPanel>
+                    <Grid RowDefinitions="Auto,*,Auto" Margin="12,8" RowSpacing="4">
+                        <Border HorizontalAlignment="Left" Classes="hintPill">
+                            <WrapPanel ItemSpacing="11" LineSpacing="4">
+                                <TextBlock Classes="tiny onCanvas"><Run Text="●" Foreground="{DynamicResource GraphActiveBrush}" /><Run Text=" Текущая вершина / ребро" /></TextBlock>
+                                <TextBlock Classes="tiny onCanvas"><Run Text="●" Foreground="{DynamicResource GraphAcceptedBrush}" /><Run Text=" Посещено / ребро дерева / метка S: старт" /></TextBlock>
+                                <TextBlock Classes="tiny onCanvas"><Run Text="●" Foreground="{DynamicResource GraphFrontierBrush}" /><Run Text=" В очереди BFS / стеке DFS" /></TextBlock>
+                                <TextBlock Classes="tiny onCanvas"><Run Text="●" Foreground="{DynamicResource GraphNeutralBrush}" /><Run Text=" Обычные элементы" /></TextBlock>
+                                <TextBlock Classes="tiny onCanvas"><Run Text="○" Foreground="{DynamicResource GraphSelectedBrush}" /><Run Text=" Выбрано" /></TextBlock>
+                            </WrapPanel>
+                        </Border>
+                        <controls:GraphView Grid.Row="1" x:Name="GraphCanvas" />
                         <TextBlock Grid.Row="2" x:Name="CanvasHint" Classes="tiny onCanvas" TextWrapping="Wrap" MaxLines="2" />
                     </Grid>
                 </Border>

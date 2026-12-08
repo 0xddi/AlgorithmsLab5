@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
@@ -16,6 +17,7 @@ public partial class GraphToolbox : UserControl
     private bool _syncingModel;
     private GraphValueKind _valueKind = GraphValueKind.Weight;
     private bool _showDirected;
+    private readonly Dictionary<Guid, Point> _defaultPositions = new();
 
     public GraphToolbox()
     {
@@ -35,13 +37,29 @@ public partial class GraphToolbox : UserControl
         LayoutButton.Click += (_, _) =>
         {
             if (_canvas?.Model is not { Nodes.Count: > 0 } model) return;
-            var kind = LayoutBox.SelectedIndex switch
+            if (LayoutBox.SelectedIndex == 0)
             {
-                1 => LayoutKind.Grid,
-                2 => LayoutKind.Force,
-                _ => LayoutKind.Circle
-            };
-            GraphLayout.Apply(model, kind);
+                bool changed = false;
+                foreach (var node in model.Nodes)
+                {
+                    var position = _defaultPositions[node.Id];
+                    if (node.X == position.X && node.Y == position.Y) continue;
+                    node.X = position.X;
+                    node.Y = position.Y;
+                    changed = true;
+                }
+                if (!changed) return;
+            }
+            else
+            {
+                var kind = LayoutBox.SelectedIndex switch
+                {
+                    2 => LayoutKind.Grid,
+                    3 => LayoutKind.Force,
+                    _ => LayoutKind.Circle
+                };
+                GraphLayout.Apply(model, kind);
+            }
             _canvas.NotifyPositionsEdited("Раскладка вершин изменена");
         };
 
@@ -122,12 +140,17 @@ public partial class GraphToolbox : UserControl
         DirectedCheck.IsVisible = showDirected;
         canvas.NewEdgeValueKind = valueKind;
         canvas.NewEdgeValue = (double)(ValueBox.Value ?? 5);
+        canvas.GraphEdited += _ => RememberDefaultPositions();
         SetMode(GraphEditMode.Select);
         RefreshModelState();
     }
 
     public void RefreshModelState()
     {
+        _defaultPositions.Clear();
+        RememberDefaultPositions();
+        LayoutBox.SelectedIndex = 0;
+
         _syncingModel = true;
         try
         {
@@ -138,6 +161,13 @@ public partial class GraphToolbox : UserControl
         {
             _syncingModel = false;
         }
+    }
+
+    private void RememberDefaultPositions()
+    {
+        if (_canvas?.Model is not { } model) return;
+        foreach (var node in model.Nodes)
+            _defaultPositions.TryAdd(node.Id, new Point(node.X, node.Y));
     }
 
     private void SetMode(GraphEditMode mode)

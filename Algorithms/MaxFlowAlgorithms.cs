@@ -52,7 +52,7 @@ public static class MaxFlowAlgorithms
             Title = "Инициализация",
             Description = $"Поток в транспортной сети равен нулю. Ищем максимальный поток из {source.Label} в {sink.Label} алгоритмом Эдмондса–Карпа: на каждом шаге в остаточной сети ищется кратчайший дополняющий путь (BFS), затем поток вдоль него увеличивается на минимальный остаток.",
             Hint = "Готовы искать дополняющий путь",
-            Metrics = "Макс. поток: 0",
+            Metrics = "Текущий поток: 0",
             Visual = Base()
         });
 
@@ -74,7 +74,8 @@ public static class MaxFlowAlgorithms
                 Title = "BFS в остаточной сети",
                 Description = $"Строим остаточную сеть: у каждого ребра остаток прямой дуги равен cap−flow, а обратная дуга позволяет уменьшить уже отправленный поток. Запускаем поиск из {source.Label}.",
                 Hint = $"Очередь: {source.Label}",
-                Metrics = $"Макс. поток: {result.MaxFlow:0.##}",
+                Metrics = $"Текущий поток: {result.MaxFlow:0.##}",
+                TraversalFrontier = queue.ToArray(),
                 Visual = startVisual
             });
 
@@ -99,7 +100,8 @@ public static class MaxFlowAlgorithms
                     Title = $"Извлекаем {Label(u)}",
                     Description = $"Вершина {Label(u)} извлечена из очереди. Рассматриваем все дуги остаточной сети с положительным остатком, выходящие из неё.",
                     Hint = queue.Count == 0 ? "Очередь пуста" : "Очередь: " + QueueText(queue),
-                    Metrics = $"Макс. поток: {result.MaxFlow:0.##}",
+                    Metrics = $"Текущий поток: {result.MaxFlow:0.##}",
+                    TraversalFrontier = queue.ToArray(),
                     Visual = uVisual
                 });
 
@@ -132,7 +134,8 @@ public static class MaxFlowAlgorithms
                         Title = $"Дуга {ends}",
                         Description = $"Проверяем {kind} дугу {ends}. Остаток = {arc.Residual:0.##} > 0, вершина {Label(arc.To)} ещё не достигнута - добавляем её в очередь на уровень d={level[arc.To]}.",
                         Hint = "Очередь: " + QueueText(queue),
-                        Metrics = $"Макс. поток: {result.MaxFlow:0.##}",
+                        Metrics = $"Текущий поток: {result.MaxFlow:0.##}",
+                        TraversalFrontier = queue.ToArray(),
                         Visual = v
                     });
 
@@ -162,7 +165,7 @@ public static class MaxFlowAlgorithms
                 result.Steps.Add(new AlgorithmStep
                 {
                     Title = "Дополняющий путь не найден",
-                    Description = $"Вершина {sink.Label} недостижима в остаточной сети. Множество вершин, достижимых из {source.Label}, образует минимальный разрез (S-сторона): {string.Join(", ", reachable.Select(Label))}. Пропускная способность разреза = {result.CutCapacity:0.##}. По теореме о максимальном потоке и минимальном разрезе это и есть максимальный поток.",
+                    Description = $"Вершина {sink.Label} недостижима в остаточной сети. Достижимые из {source.Label} вершины образуют сторону S: {string.Join(", ", reachable.Select(Label))}. Остальные вершины образуют сторону T. Пропускная способность дуг из S в T равна {result.CutCapacity:0.##}. По теореме о максимальном потоке и минимальном разрезе это и есть максимальный поток.",
                     Hint = "Алгоритм завершён",
                     Metrics = $"Макс. поток: {result.MaxFlow:0.##} · разрез: {result.CutCapacity:0.##}",
                     Visual = v
@@ -197,7 +200,7 @@ public static class MaxFlowAlgorithms
                 Title = "Дополняющий путь найден",
                 Description = $"BFS нашёл путь {pathText}. Он состоит из {arcsPath.Count} дуг остаточной сети; это значит, что поток вдоль прямых дуг можно увеличить, а вдоль обратных - уменьшить.",
                 Hint = pathText,
-                Metrics = $"Макс. поток: {result.MaxFlow:0.##}",
+                Metrics = $"Текущий поток: {result.MaxFlow:0.##}",
                 Visual = pathVisual
             });
 
@@ -215,7 +218,7 @@ public static class MaxFlowAlgorithms
                 Title = $"Узкое место: δ = {delta:0.##}",
                 Description = $"Остатки дуг на пути: {detail}. Минимальный остаток определяет, насколько можно увеличить поток: δ = {delta:0.##}.",
                 Hint = $"Увеличиваем поток на {delta:0.##}",
-                Metrics = $"Макс. поток: {result.MaxFlow:0.##}",
+                Metrics = $"Текущий поток: {result.MaxFlow:0.##}",
                 Visual = bottleneckVisual
             });
 
@@ -241,7 +244,7 @@ public static class MaxFlowAlgorithms
                 Title = $"Поток увеличен на {delta:0.##}",
                 Description = $"Обновляем поток вдоль пути: {string.Join("; ", changes)}. Суммарный поток из {source.Label} в {sink.Label} теперь равен {result.MaxFlow:0.##}. Возвращаемся к поиску следующего дополняющего пути.",
                 Hint = "Ищем следующий дополняющий путь",
-                Metrics = $"Макс. поток: {result.MaxFlow:0.##}",
+                Metrics = $"Текущий поток: {result.MaxFlow:0.##}",
                 Visual = augmentVisual
             });
         }
