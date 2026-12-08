@@ -92,6 +92,7 @@
                                     <TextBlock Grid.Column="3" Text="Статус" Classes="tiny" Foreground="{DynamicResource TextMutedBrush}" />
                                 </Grid>
                                 <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel>
                                         <ItemsControl x:Name="DistanceItems">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
@@ -104,7 +105,12 @@
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
-                                    </ScrollViewer>
+                                        <StackPanel x:Name="ReconstructionPanel" IsVisible="False" Margin="0,12,0,4" Spacing="4">
+                                            <TextBlock Text="Порядок восстановления от цели к старту" Classes="sectionTitle" TextWrapping="Wrap" />
+                                            <TextBlock x:Name="ReconstructionText" Classes="mono" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </ScrollViewer>
                             </Grid>
                         </TabItem>
                         <TabItem Header="Журнал">
@@ -119,10 +125,21 @@
                             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                                 <StackPanel Spacing="8">
                                     <TextBlock Text="Как работает алгоритм" Classes="h2" />
-                                    <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="21"
-                                               Text="Алгоритм Дейкстры хранит для каждой вершины лучшую известную оценку расстояния d(v) и предшественника. На каждом шаге он фиксирует незафиксированную вершину u с наименьшей конечной оценкой. Для каждого её ещё не зафиксированного соседа v проверяется, улучшает ли путь через u оценку d(v). Если d(u) + w(u,v) &lt; d(v), обновляются оценка и предшественник. Когда цель зафиксирована, по предшественникам восстанавливается кратчайший путь." />
+                                    <TextBlock Text="Алгоритм Дейкстры находит путь с наименьшей суммой весов рёбер. Для каждой вершины v он хранит оценку d(v), то есть длину лучшего известного пути от старта, и предшественника prev(v), то есть предыдущую вершину на этом пути."
+                                               TextWrapping="Wrap" LineHeight="21" />
+                                    <TextBlock Text="1. Ставим расстояние до старта равным 0, а до остальных вершин равным ∞, потому что пути до них пока неизвестны."
+                                               TextWrapping="Wrap" LineHeight="21" />
+                                    <TextBlock Text="2. Выбираем ещё не обработанную вершину u с наименьшей конечной оценкой и фиксируем её расстояние. Путь через другую необработанную вершину начинается с расстояния не меньше d(u), а неотрицательные веса оставшихся рёбер не могут уменьшить его."
+                                               TextWrapping="Wrap" LineHeight="21" />
+                                    <TextBlock Text="3. Для каждого ещё не зафиксированного соседа v проверяем путь через u. Если d(u) + вес ребра u → v &lt; d(v), обновляем оценку d(v) и записываем prev(v) = u. Эта проверка называется релаксацией ребра."
+                                               TextWrapping="Wrap" LineHeight="21" />
+                                    <TextBlock Text="4. Повторяем выбор, пока расстояние до цели не будет зафиксировано. Если конечных оценок у необработанных вершин больше нет, а цель ещё не зафиксирована, пути нет."
+                                               TextWrapping="Wrap" LineHeight="21" />
+                                    <TextBlock Text="Как восстанавливается путь" Classes="sectionTitle" />
+                                    <TextBlock Text="Начинаем с цели и переходим по предшественникам, пока не дойдём до старта. Вместе с каждой вершиной запоминаем ребро, по которому в неё пришли. Затем разворачиваем список вершин, чтобы получить маршрут от старта к цели."
+                                               TextWrapping="Wrap" LineHeight="21" />
                                     <TextBlock Text="Применимость и сложность" Classes="sectionTitle" />
-                                    <TextBlock Text="Алгоритму нужны неотрицательные веса. Путь существует, если цель достижима из старта. Если среди незафиксированных вершин больше нет конечных оценок, а цель ещё не зафиксирована, пути нет."
+                                    <TextBlock Text="Алгоритму нужны неотрицательные веса. Путь существует, если цель достижима из старта."
                                                TextWrapping="Wrap" LineHeight="21" />
                                     <TextBlock Text="Линейный выбор вершины занимает O(V²) суммарно. При списках смежности обработка рёбер добавляет O(E), где V - число вершин, E - число рёбер. Для поиска соседей перебираются все рёбра графа. Найденные соседи проверяются по меткам, а данные журнала собираются отдельно."
                                                TextWrapping="Wrap" LineHeight="21" />

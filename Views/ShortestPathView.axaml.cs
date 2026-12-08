@@ -23,6 +23,7 @@ public partial class ShortestPathView : UserControl
         InitializeComponent();
 
         _engine = new PlaybackEngine(ApplyStep);
+        _engine.Changed += UpdateReconstructionOrder;
         Playback.Attach(_engine);
 
         Toolbar.Attach(GraphCanvas, GraphValueKind.Weight, showDirected: true);
@@ -175,6 +176,13 @@ public partial class ShortestPathView : UserControl
 
         if (!string.IsNullOrWhiteSpace(step.Hint)) CanvasHint.Text = step.Hint;
         if (!string.IsNullOrWhiteSpace(step.Metrics)) ResultText.Text = step.Metrics;
+    }
+
+    private void UpdateReconstructionOrder()
+    {
+        var order = _engine.Current?.ReconstructionOrder;
+        ReconstructionText.Text = order;
+        ReconstructionPanel.IsVisible = order is not null;
     }
 
     private void OnGraphEdited(string message)

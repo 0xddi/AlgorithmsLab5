@@ -142,6 +142,7 @@ public static class ShortestPathAlgorithms
                 Hint = isTarget ? "Путь найден, восстанавливаем маршрут" : $"Текущая вершина: {uNode.Label}",
                 Metrics = isTarget ? $"d({uNode.Label}) = {dist[u]:0.##}" : $"Текущая вершина: {uNode.Label}",
                 Visual = selectVisual,
+                ReconstructionOrder = isTarget ? target.Label : null,
                 Table = Table()
             });
 
@@ -199,15 +200,38 @@ public static class ShortestPathAlgorithms
 
         if (found)
         {
-            var path = new List<Guid>();
+            var path = new List<Guid> { target.Id };
             var pathEdges = new HashSet<Guid>();
             var cur = target.Id;
-            path.Add(cur);
+            string reconstructionOrder = target.Label;
+            var finalTable = Table();
+            var finalBadges = Badges();
             while (cur != start.Id)
             {
                 var (prevNode, edge) = prev[cur];
+                string currentLabel = Label(cur);
+                string previousLabel = Label(prevNode);
                 pathEdges.Add(edge.Id);
                 path.Add(prevNode);
+                reconstructionOrder += $" → {previousLabel}";
+                result.Steps.Add(new AlgorithmStep
+                {
+                    Title = $"Восстановление: {currentLabel} → {previousLabel}",
+                    Description = $"У вершины {currentLabel} предшественник {previousLabel}. Добавляем {previousLabel} к цепочке восстановления.",
+                    Hint = $"От цели к старту: {reconstructionOrder}",
+                    Metrics = $"Длина кратчайшего пути: {dist[target.Id]:0.##}",
+                    Visual = new StepVisual
+                    {
+                        ActiveNodes = new HashSet<Guid> { prevNode },
+                        PathNodes = new HashSet<Guid>(path),
+                        PathEdges = new HashSet<Guid>(pathEdges),
+                        VisitedNodes = finalized,
+                        NodeTags = tags,
+                        NodeBadges = finalBadges
+                    },
+                    ReconstructionOrder = reconstructionOrder,
+                    Table = finalTable
+                });
                 cur = prevNode;
             }
             path.Reverse();
@@ -223,17 +247,18 @@ public static class ShortestPathAlgorithms
                 PathEdges = new HashSet<Guid>(pathEdges),
                 VisitedNodes = new HashSet<Guid>(finalized),
                 NodeTags = new Dictionary<Guid, string>(tags),
-                NodeBadges = Badges()
+                NodeBadges = finalBadges
             };
             string pathText = string.Join(" → ", path.Select(Label));
             result.Steps.Add(new AlgorithmStep
             {
                 Title = "Кратчайший путь найден",
-                Description = $"Восстанавливаем путь по массиву предыдущих вершин: {pathText}. Суммарная длина = {result.Distance:0.##}. Маршрут выделен бирюзовым, по его рёбрам бегут светящиеся частицы.",
+                Description = $"Цепочка предшественников довела до старта. Разворачиваем её и получаем маршрут {pathText} длиной {result.Distance:0.##}.",
                 Hint = pathText,
                 Metrics = $"Длина кратчайшего пути: {result.Distance:0.##}",
                 Visual = pathVisual,
-                Table = Table()
+                ReconstructionOrder = reconstructionOrder,
+                Table = finalTable
             });
         }
         else

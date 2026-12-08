@@ -56,5 +56,6 @@ public sealed class AlgorithmStep
     public string Metrics { get; set; } = "";
     public StepVisual Visual { get; set; } = new();
     public IReadOnlyList<Guid>? TraversalFrontier { get; init; }
+    public string? ReconstructionOrder { get; init; }
     public List<TableRow> Table { get; set; } = new();
 }
