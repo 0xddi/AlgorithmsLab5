@@ -306,7 +306,7 @@ public sealed class GraphView : Control
         string to = model.FindNode(edge.To)?.Label ?? "?";
         string title = edge.From == edge.To
             ? $"Петля «{from}»"
-            : model.Directed ? $"{from} → {to}" : $"{from} — {to}";
+            : model.Directed ? $"{from} → {to}" : $"{from} - {to}";
         string valueLabel = NewEdgeValueKind == GraphValueKind.Capacity ? "пропускную способность" : "вес";
 
         var menu = new ContextMenu { Placement = PlacementMode.Pointer };
@@ -363,7 +363,7 @@ public sealed class GraphView : Control
         if (_model is not { Directed: true } model || edge.From == edge.To) return;
         if (model.Edges.Any(e => e.Id != edge.Id && e.From == edge.To && e.To == edge.From))
         {
-            StatusMessage?.Invoke("Обратное ребро уже существует — направление не изменено.");
+            StatusMessage?.Invoke("Обратное ребро уже существует - направление не изменено.");
             return;
         }
 
@@ -484,7 +484,7 @@ public sealed class GraphView : Control
             string to = model.FindNode(edge.To)?.Label ?? "?";
             string edgeTitle = edge.From == edge.To
                 ? $"Петля «{from}»"
-                : model.Directed ? $"{from} → {to}" : $"{from} — {to}";
+                : model.Directed ? $"{from} → {to}" : $"{from} - {to}";
             string valueLabel = kind == GraphValueKind.Capacity ? "Пропускная способность" : "Вес ребра";
 
             var input = new NumericUpDown

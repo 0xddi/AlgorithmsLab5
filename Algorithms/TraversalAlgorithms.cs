@@ -149,7 +149,7 @@ public static class TraversalAlgorithms
                 result.Steps.Add(new AlgorithmStep
                 {
                     Title = $"Найдена вершина {v.Label}",
-                    Description = $"Ребро {uNode.Label}–{v.Label} (вес {edge.Weight:0.##}) впервые приводит к вершине {v.Label}. Поэтому добавляем её в конец очереди, а ребро включаем в дерево обхода.",
+                    Description = $"Ребро {uNode.Label}-{v.Label} (вес {edge.Weight:0.##}) впервые приводит к вершине {v.Label}. Поэтому добавляем её в конец очереди, а ребро включаем в дерево обхода.",
                     Hint = "Очередь: " + string.Join(", ", queue.Select(x => NodeLabel(graph, x))),
                     TraversalFrontier = queue.ToArray(),
                     Metrics = $"Обнаружено: {discovered.Count} / {n}",
@@ -241,7 +241,7 @@ public static class TraversalAlgorithms
                 Title = $"Посещаем {node.Label}",
                 Description = parent is null
                     ? $"Посещаем стартовую вершину {node.Label}. DFS проверяет её соседей в выбранном порядке."
-                    : $"Вершина {node.Label} — первый оставшийся непосещённый сосед вершины {parent.Label} при проверке {NeighborOrderText(order)}. Берём ребро {parent.Label}–{node.Label} (вес {parentEdge!.Weight:0.##}) и помещаем {node.Label} на вершину стека.",
+                    : $"Вершина {node.Label} - первый оставшийся непосещённый сосед вершины {parent.Label} при проверке {NeighborOrderText(order)}. Берём ребро {parent.Label}-{node.Label} (вес {parentEdge!.Weight:0.##}) и помещаем {node.Label} на вершину стека.",
                 Hint = stackText,
                 TraversalFrontier = stack.Select(frame => frame.Node.Id).ToArray(),
                 Metrics = $"Посещено: {visited.Count} / {n}",

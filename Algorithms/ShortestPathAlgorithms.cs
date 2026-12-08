@@ -75,7 +75,7 @@ public static class ShortestPathAlgorithms
                         A = node.Label,
                         B = DistText(d),
                         BFontSize = double.IsPositiveInfinity(d) ? 17 : 13,
-                        C = prev.TryGetValue(node.Id, out var p) ? Label(p.Node) : "—",
+                        C = prev.TryGetValue(node.Id, out var p) ? Label(p.Node) : "-",
                         D = status
                     };
                 }).ToList();

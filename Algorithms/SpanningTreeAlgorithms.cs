@@ -160,7 +160,7 @@ public static class SpanningTreeAlgorithms
                 result.Steps.Add(new AlgorithmStep
                 {
                     Title = $"Пропущено ребро {EdgeName(graph, edge)}",
-                    Description = $"Следующее ребро в порядке весов — {EdgeName(graph, edge)} (вес {edge.Weight:0.##}). Оба конца уже соединены путём в компоненте {componentA}. Пропускаем ребро, иначе оно замкнёт цикл.",
+                    Description = $"Следующее ребро в порядке весов - {EdgeName(graph, edge)} (вес {edge.Weight:0.##}). Оба конца уже соединены путём в компоненте {componentA}. Пропускаем ребро, иначе оно замкнёт цикл.",
                     Hint = $"В дереве {treeEdges.Count} из {n - 1} рёбер",
                     Metrics = $"Суммарный вес: {total:0.##} · рёбер: {treeEdges.Count} / {n - 1}",
                     Visual = new StepVisual
