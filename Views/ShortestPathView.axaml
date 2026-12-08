@@ -20,29 +20,22 @@
             <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
                 <controls:GraphToolbox x:Name="Toolbar" />
                 <Border Grid.Row="1" Classes="canvasCard">
-                    <Grid>
-                        <controls:GraphView x:Name="GraphCanvas" />
-                        <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12" Classes="hintPill">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <StackPanel Orientation="Horizontal" Spacing="5">
-                                    <Border Width="9" Height="9" CornerRadius="5" Background="{DynamicResource GraphActiveBrush}" VerticalAlignment="Center" />
-                                    <TextBlock Text="текущая" Classes="tiny onCanvas" />
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Spacing="5">
-                                    <Border Width="9" Height="9" CornerRadius="5" Background="{DynamicResource GraphAcceptedBrush}" VerticalAlignment="Center" />
-                                    <TextBlock Text="d известно" Classes="tiny onCanvas" />
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Spacing="5">
-                                    <Border Width="9" Height="9" CornerRadius="5" Background="{DynamicResource GraphFrontierBrush}" VerticalAlignment="Center" />
-                                    <TextBlock Text="в очереди" Classes="tiny onCanvas" />
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Spacing="5">
-                                    <Border Width="9" Height="9" CornerRadius="5" Background="{DynamicResource GraphPathBrush}" VerticalAlignment="Center" />
-                                    <TextBlock Text="кратчайший путь" Classes="tiny onCanvas" />
-                                </StackPanel>
-                            </StackPanel>
+                    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="4">
+                        <Border HorizontalAlignment="Left" Margin="12,10,12,0" Classes="hintPill">
+                            <WrapPanel ItemSpacing="11" LineSpacing="4">
+                                <TextBlock Classes="tiny onCanvas"><Run Text="●" Foreground="{DynamicResource GraphActiveBrush}" /><Run Text=" Текущая вершина / ребро" /></TextBlock>
+                                <TextBlock Classes="tiny onCanvas"><Run Text="●" Foreground="{DynamicResource GraphAcceptedBrush}" /><Run Text=" Расстояние зафиксировано / ребро предка / метка S" /></TextBlock>
+                                <TextBlock Classes="tiny onCanvas"><Run Text="●" Foreground="{DynamicResource GraphRejectedBrush}" /><Run Text=" Метка T: цель" /></TextBlock>
+                                <TextBlock Classes="tiny onCanvas"><Run Text="┄" Foreground="{DynamicResource GraphRejectedBrush}" /><Run Text=" Ребро без улучшения" /></TextBlock>
+                                <TextBlock Classes="tiny onCanvas"><Run Text="●" Foreground="{DynamicResource GraphFrontierBrush}" /><Run Text=" Кандидат с известным расстоянием" /></TextBlock>
+                                <TextBlock Classes="tiny onCanvas"><Run Text="●" Foreground="{DynamicResource GraphPathBrush}" /><Run Text=" Кратчайший путь" /></TextBlock>
+                                <TextBlock Classes="tiny onCanvas"><Run Text="●" Foreground="{DynamicResource GraphMutedPathBrush}" /><Run Text=" Ребро между вершинами пути вне пути" /></TextBlock>
+                                <TextBlock Classes="tiny onCanvas"><Run Text="●" Foreground="{DynamicResource GraphNeutralBrush}" /><Run Text=" Обычные элементы" /></TextBlock>
+                                <TextBlock Classes="tiny onCanvas"><Run Text="○" Foreground="{DynamicResource GraphSelectedBrush}" /><Run Text=" Выбрано" /></TextBlock>
+                            </WrapPanel>
                         </Border>
-                        <Border HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12" Classes="hintPill" MaxWidth="780">
+                        <controls:GraphView Grid.Row="1" x:Name="GraphCanvas" />
+                        <Border Grid.Row="2" HorizontalAlignment="Left" Margin="12,0,12,10" Classes="hintPill" MaxWidth="780">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <TextBlock Text="●" Foreground="{DynamicResource GraphActiveBrush}" VerticalAlignment="Center" />
                                 <TextBlock x:Name="CanvasHint" Text="Выберите начало и конец маршрута." Classes="tiny onCanvas" TextWrapping="Wrap" />

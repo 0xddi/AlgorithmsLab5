@@ -202,7 +202,7 @@ public partial class GraphEditorView : UserControl
 
         var previousFrontier = index > 0 ? _engine.Steps[index - 1].Visual.FrontierNodes : null;
         var isDepthFirst = AlgorithmBox.SelectedIndex == 1;
-        var frontierEntries = step.TraversalFrontier.Select((id, position) =>
+        var frontierEntries = (step.TraversalFrontier ?? Array.Empty<Guid>()).Select((id, position) =>
         {
             bool isNew = previousFrontier?.Contains(id) != true;
             string caption = position == 0 ? (isDepthFirst ? "вершина стека" : "следующая") : "";

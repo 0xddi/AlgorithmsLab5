@@ -23,6 +23,7 @@ public partial class MaxFlowView : UserControl
         InitializeComponent();
 
         _engine = new PlaybackEngine(ApplyStep);
+        _engine.Changed += OnPlaybackChanged;
         Playback.Attach(_engine);
 
         Toolbar.Attach(GraphCanvas, GraphValueKind.Capacity, showDirected: false);
@@ -154,17 +155,61 @@ public partial class MaxFlowView : UserControl
     {
         var step = _engine.Steps[index];
         GraphCanvas.SetVisual(step.Visual);
+        StepNumber.Text = $"Шаг {index + 1} из {_engine.Steps.Count}";
+        CurrentStepTitle.Text = step.Title;
 
-        var entries = new List<string>();
+        var queue = step.TraversalFrontier;
+        FrontierView.IsVisible = queue is not null;
+        if (queue is not null)
+        {
+            var previousQueue = index > 0 ? _engine.Steps[index - 1].TraversalFrontier : null;
+            var entries = queue.Select((id, position) =>
+            {
+                bool isNew = previousQueue?.Contains(id) != true;
+                string caption = position == 0
+                    ? isNew ? "следующая · добавлена" : "следующая"
+                    : isNew ? "добавлена" : "";
+                return new FrontierEntry(NodeLabel(id), caption, position == 0, isNew);
+            }).ToArray();
+            FrontierView.SetState(entries, isStack: false, animate: true);
+        }
+
+        CutPanel.IsVisible = index == _engine.Steps.Count - 1;
+        if (CutPanel.IsVisible && GraphCanvas.Model is { } model && _result is { } result)
+        {
+            var reachable = step.Visual.VisitedNodes;
+            var labels = model.Nodes.ToLookup(node => reachable.Contains(node.Id), node => node.Label);
+            CutSourceText.Text = "Сторона S (достижимы): " + string.Join(", ", labels[true]);
+            CutSinkText.Text = "Сторона T (недостижимы): " + string.Join(", ", labels[false]);
+            var arcs = model.Edges.Where(edge => result.CutEdges.Contains(edge.Id))
+                .Select(edge => $"{NodeLabel(edge.From)} → {NodeLabel(edge.To)}");
+            CutArcsText.Text = result.CutEdges.Count == 0
+                ? "Дуг из S в T нет."
+                : "Дуги из S в T: " + string.Join(", ", arcs);
+        }
+
+        var journalEntries = new List<string>();
         for (int i = 0; i <= index; i++)
         {
             var current = _engine.Steps[i];
-            entries.Add($"{(i == index ? "▶" : "·")} Шаг {i + 1:00} · {current.Title}\n{current.Description}");
+            journalEntries.Add($"{(i == index ? "▶" : "·")} Шаг {i + 1:00} · {current.Title}\n{current.Description}");
         }
-        Journal.SetEntries(entries);
+        Journal.SetEntries(journalEntries);
 
         if (!string.IsNullOrWhiteSpace(step.Hint)) CanvasHint.Text = step.Hint;
         if (!string.IsNullOrWhiteSpace(step.Metrics)) ResultText.Text = step.Metrics;
+    }
+
+    private string NodeLabel(Guid id) => GraphCanvas.Model?.FindNode(id)?.Label ?? "?";
+
+    private void OnPlaybackChanged()
+    {
+        if (_engine.HasSteps) return;
+        StepNumber.Text = "";
+        CurrentStepTitle.Text = "Постройте поток";
+        FrontierView.IsVisible = false;
+        FrontierView.Clear();
+        CutPanel.IsVisible = false;
     }
 
     private void OnGraphEdited(string message)

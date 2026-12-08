@@ -31,7 +31,9 @@ public partial class TraversalFrontierView : UserControl
             ? "Новые вершины кладутся наверх. Следующей извлекается верхняя карточка."
             : "Новые вершины встают в хвост. Следующей извлекается карточка у головы очереди.";
         EmptyTitle.Text = isStack ? "Стек пуст" : "Очередь пуста";
-        EmptyHint.Text = "Все достижимые из старта вершины уже обработаны.";
+        EmptyHint.Text = isStack
+            ? "Все достижимые из старта вершины уже обработаны."
+            : "Новые вершины появятся здесь, когда их добавят в очередь.";
 
         QueueItems.Children.Clear();
         StackItems.Children.Clear();

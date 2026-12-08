@@ -1022,10 +1022,10 @@ public sealed class GraphView : Control
 
             bool isPath = _visual?.PathEdges.Contains(edge.Id) == true;
             bool isPathNode = _visual?.PathNodes.Contains(edge.From) == true && _visual?.PathNodes.Contains(edge.To) == true;
-            bool isActive = _visual?.ActiveEdges.Contains(edge.Id) == true;
             bool isAccepted = _visual?.AcceptedEdges.Contains(edge.Id) == true;
             bool isRejected = _visual?.RejectedEdges.Contains(edge.Id) == true;
             bool isBack = _visual?.BackEdges.Contains(edge.Id) == true;
+            bool isActive = !isBack && !isRejected && _visual?.ActiveEdges.Contains(edge.Id) == true;
             bool isSelected = _selectedEdge?.Id == edge.Id;
             bool isHover = _hoverEdge == edge.Id;
 
@@ -1099,7 +1099,7 @@ public sealed class GraphView : Control
             var pen = new Pen(brush, width, dash, PenLineCap.Round);
             DrawEdgeStroke(context, pen, g);
 
-            if (_model.Directed && !isRejected)
+            if (_model.Directed)
             {
                 double arrowLength = Math.Max(8, ScreenRadius * 0.42);
                 double arrowWidth = arrowLength * 0.55;
@@ -1120,14 +1120,14 @@ public sealed class GraphView : Control
 
             if (isPath && MotionSettings.Enabled)
             {
-                DrawFlowParticles(context, g);
+                DrawFlowParticles(context, g, isBack);
             }
 
             DrawEdgeLabel(context, edge, g, isPath, isActive, isAccepted, isRejected, isBack, isSelected);
         }
     }
 
-    private void DrawFlowParticles(DrawingContext context, EdgeGeometry g)
+    private void DrawFlowParticles(DrawingContext context, EdgeGeometry g, bool reverse)
     {
         double length = Math.Sqrt(Math.Pow(g.End.X - g.Start.X, 2) + Math.Pow(g.End.Y - g.Start.Y, 2));
         if (length < 26) return;
@@ -1135,6 +1135,7 @@ public sealed class GraphView : Control
         for (int i = 0; i < 3; i++)
         {
             double t = ((_phase * 0.32 + i / 3.0) % 1.0);
+            if (reverse) t = 1 - t;
             double px = g.Start.X + (g.End.X - g.Start.X) * t;
             double py = g.Start.Y + (g.End.Y - g.Start.Y) * t;
             context.DrawEllipse(core, null, new Point(px, py), 2.8, 2.8);
@@ -1162,8 +1163,8 @@ public sealed class GraphView : Control
         else if (isActive) { textColor = Color.Parse("#FFCFBE"); borderColor = ActiveColor; }
         else if (isBack) { textColor = Color.Parse("#F6D4AC"); borderColor = FrontierColor; }
         else if (isRejected) { textColor = Color.Parse("#FFD1CE"); borderColor = RejectedColor; }
-        else if (isAccepted) { textColor = Color.Parse("#BDE4DA"); borderColor = AcceptedColor; }
         else if (isSelected) { textColor = Color.Parse("#FFFFFF"); borderColor = Color.Parse("#F8FAFC"); }
+        else if (isAccepted) { textColor = Color.Parse("#BDE4DA"); borderColor = AcceptedColor; }
 
         var ft = MakeText(text, _scale < 0.62 ? 11 : 12, new SolidColorBrush(textColor), UiTypeface, MonoTypeface);
         double chipW = ft.Width + 9;
@@ -1228,8 +1229,8 @@ public sealed class GraphView : Control
             Color border;
             if (isPath) { fill = Color.Parse("#31584E"); border = PathColor; }
             else if (isActive) { fill = Color.Parse("#CC785C"); border = ActiveColor; }
-            else if (isVisited) { fill = Color.Parse("#2C4741"); border = AcceptedColor; }
             else if (isFrontier) { fill = Color.Parse("#4B3826"); border = FrontierColor; }
+            else if (isVisited) { fill = Color.Parse("#2C4741"); border = AcceptedColor; }
             else if (isHover) { fill = Color.Parse("#3A352F"); border = Color.Parse("#9B9082"); }
             else { fill = NodeFill; border = NodeBorder; }
 

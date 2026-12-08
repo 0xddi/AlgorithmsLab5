@@ -40,6 +40,9 @@
             <SolidColorBrush x:Key="GraphAcceptedBrush" Color="#5DB8A6" />
             <SolidColorBrush x:Key="GraphRejectedBrush" Color="#E8827D" />
             <SolidColorBrush x:Key="GraphFrontierBrush" Color="#E8A55A" />
+            <SolidColorBrush x:Key="GraphNeutralBrush" Color="#756E65" />
+            <SolidColorBrush x:Key="GraphSelectedBrush" Color="#F8FAFC" />
+            <SolidColorBrush x:Key="GraphMutedPathBrush" Color="#4D6B64" />
         </ResourceDictionary>
     </Application.Resources>
 
