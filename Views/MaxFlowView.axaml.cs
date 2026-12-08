@@ -118,21 +118,21 @@ public partial class MaxFlowView : UserControl
         {
             _engine.Clear();
             GraphCanvas.ClearVisual();
-            ResultText.Text = "Нужно минимум две вершины: источник и сток.";
+            ResultText.Text = "Нужно минимум две вершины: стартовая (источник) и конечная (сток).";
             Journal.SetMessage("Добавьте как минимум две вершины и соедините их дугами.");
             return;
         }
         if (SourceBox.SelectedItem is not NodeOption source || SinkBox.SelectedItem is not NodeOption sink)
         {
-            Journal.SetMessage("Выберите источник и сток.");
+            Journal.SetMessage("Выберите стартовую вершину (источник) и конечную (сток).");
             return;
         }
         if (source.Id == sink.Id)
         {
             _engine.Clear();
             GraphCanvas.ClearVisual();
-            ShowNotice("Источник и сток должны быть разными вершинами.", true);
-            Journal.SetMessage("✕ Источник и сток совпадают. Выберите разные вершины.");
+            ShowNotice("Стартовая и конечная вершины должны различаться.", true);
+            Journal.SetMessage("✕ Стартовая и конечная вершины совпадают. Выберите разные вершины.");
             return;
         }
 

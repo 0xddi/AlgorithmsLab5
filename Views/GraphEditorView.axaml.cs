@@ -177,15 +177,14 @@ public partial class GraphEditorView : UserControl
 
         var previousFrontier = index > 0 ? _engine.Steps[index - 1].Visual.FrontierNodes : null;
         var isDepthFirst = AlgorithmBox.SelectedIndex == 1;
-        FrontierTitle.Text = isDepthFirst ? "Стек" : "Очередь";
-        FrontierItems.ItemsSource = step.TraversalFrontier.Select((id, position) =>
+        var frontierEntries = step.TraversalFrontier.Select((id, position) =>
         {
             bool isNew = previousFrontier?.Contains(id) != true;
-            string caption = position == 0 ? (isDepthFirst ? "Вершина стека" : "Следующая") : "";
-            if (isNew) caption = caption.Length > 0 ? caption + " · добавлена" : "Добавлена";
-            return new FrontierItem(NodeLabel(id), caption, position == 0, isNew);
+            string caption = position == 0 ? (isDepthFirst ? "вершина стека" : "следующая") : "";
+            if (isNew) caption = caption.Length > 0 ? caption + " · добавлена" : "добавлена";
+            return new FrontierEntry(NodeLabel(id), caption, position == 0, isNew);
         }).ToArray();
-        FrontierEmpty.IsVisible = step.TraversalFrontier.Count == 0;
+        FrontierView.SetState(frontierEntries, isDepthFirst, animate: true);
         VisitedOrder.Text = step.Visual.VisitedNodes.Count == 0
             ? "-"
             : string.Join(" → ", _result!.Order.Where(step.Visual.VisitedNodes.Contains).Select(NodeLabel));
@@ -213,14 +212,9 @@ public partial class GraphEditorView : UserControl
         CurrentStepTitle.Text = "Постройте обход";
         StepDescription.Text = "Выберите алгоритм и стартовую вершину, затем постройте обход.";
         TraversalState.IsVisible = false;
-        FrontierItems.ItemsSource = null;
+        FrontierView.Clear();
         RecentSteps.ItemsSource = null;
         RecentEmpty.IsVisible = true;
-    }
-
-    private sealed record FrontierItem(string Label, string Caption, bool IsFirst, bool IsNew)
-    {
-        public bool HasCaption => Caption.Length > 0;
     }
 
     private sealed record RecentStep(string Number, string Title, bool IsCurrent);

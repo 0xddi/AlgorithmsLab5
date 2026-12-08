@@ -1274,9 +1274,11 @@ public sealed class GraphView : Control
 
     private void DrawNodeBadge(DrawingContext context, Point center, double radius, string badge, Color borderColor, bool strong)
     {
-        var ft = MakeText(badge, 9, new SolidColorBrush(strong ? Color.Parse("#FAF9F5") : TextMuted), MonoTypeface);
-        double w = ft.Width + 10;
-        double h = 17;
+        bool isInfinity = badge.Contains('∞');
+        double fontSize = isInfinity ? 15 : 9;
+        double h = isInfinity ? 23 : 17;
+        var ft = MakeText(badge, fontSize, new SolidColorBrush(strong ? Color.Parse("#FAF9F5") : TextMuted), MonoTypeface);
+        double w = ft.Width + (isInfinity ? 14 : 10);
         var rect = new Rect(center.X - w / 2, center.Y + radius + 8, w, h);
         var brush = new SolidColorBrush(Color.FromArgb(235, 24, 23, 21));
         var pen = new Pen(new SolidColorBrush(Color.FromArgb(strong ? (byte)220 : (byte)120, borderColor.R, borderColor.G, borderColor.B)), 1);

@@ -6,11 +6,13 @@
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
             <StackPanel Orientation="Horizontal" Spacing="12">
                 <TextBlock Text="Кратчайший путь" Classes="h1" />
-                <TextBlock Text="Алгоритм Дейкстры" Classes="muted" VerticalAlignment="Center" />
+                <TextBlock Text="Алгоритм Дейкстры" Classes="muted subtitle" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                <Button x:Name="LoadGraphButton" Classes="small" Content="Открыть граф" />
-                <Button x:Name="SaveGraphButton" Classes="small" Content="Сохранить граф" />
+                <Button x:Name="LoadGraphButton" Classes="small" Content="Открыть JSON"
+                        ToolTip.Tip="Загрузить граф из JSON" />
+                <Button x:Name="SaveGraphButton" Classes="small" Content="Сохранить JSON"
+                        ToolTip.Tip="Сохранить граф в JSON" />
             </StackPanel>
         </Grid>
 
@@ -100,11 +102,11 @@
                                         <ItemsControl x:Name="DistanceItems">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
-                                                    <Grid ColumnDefinitions="0.8*,0.7*,0.8*,1.5*" Margin="0,3">
-                                                        <TextBlock Text="{Binding A}" Classes="mono" FontSize="12" />
-                                                        <TextBlock Grid.Column="1" Text="{Binding B}" Classes="mono" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
-                                                        <TextBlock Grid.Column="2" Text="{Binding C}" Classes="mono" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
-                                                        <TextBlock Grid.Column="3" Text="{Binding D}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                                                    <Grid ColumnDefinitions="0.8*,0.7*,0.8*,1.5*" Height="27" Margin="0,3">
+                                                        <TextBlock Text="{Binding A}" Classes="mono" FontSize="12" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding B}" Classes="mono" FontSize="{Binding BFontSize}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="2" Text="{Binding C}" Classes="mono" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="3" Text="{Binding D}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                                     </Grid>
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>

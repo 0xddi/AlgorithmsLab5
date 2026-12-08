@@ -10,6 +10,7 @@ public sealed class TableRow
     public string B { get; init; } = "";
     public string C { get; init; } = "";
     public string D { get; init; } = "";
+    public double BFontSize { get; init; } = 12;
 }
 
 public sealed class StepVisual

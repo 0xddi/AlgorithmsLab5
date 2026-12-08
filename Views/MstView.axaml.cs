@@ -35,7 +35,11 @@ public partial class MstView : UserControl
         Toolbar.SampleRequested += (_, _) => LoadSample();
         Toolbar.ClearRequested += (_, _) => ClearGraph();
         BuildTreeButton.Click += (_, _) => BuildSteps();
-        AlgorithmBox.SelectionChanged += (_, _) => AutoRebuild();
+        AlgorithmBox.SelectionChanged += (_, _) =>
+        {
+            UpdateAlgorithmUi();
+            AutoRebuild();
+        };
         StartBox.SelectionChanged += (_, _) => AutoRebuild();
         MaximumCheckBox.Click += (_, _) => AutoRebuild();
 
@@ -44,8 +48,16 @@ public partial class MstView : UserControl
         SaveTreeButton.Click += SaveTree_Click;
         LoadTreeButton.Click += LoadTree_Click;
 
+        UpdateAlgorithmUi();
         LoadSample();
         _ready = true;
+    }
+
+    private void UpdateAlgorithmUi()
+    {
+        bool prim = AlgorithmBox.SelectedIndex == 1;
+        PrimStartPanel.IsVisible = prim;
+        Grid.SetColumnSpan(AlgorithmPanel, prim ? 1 : 2);
     }
 
     private void AutoRebuild()

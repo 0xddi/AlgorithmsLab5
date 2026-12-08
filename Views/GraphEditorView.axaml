@@ -6,12 +6,14 @@
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
             <StackPanel Orientation="Horizontal" Spacing="12">
                 <TextBlock Text="Редактор графов" Classes="h1" />
-                <TextBlock x:Name="AlgorithmSubtitle" Text="Обход в ширину · BFS" Classes="muted" VerticalAlignment="Center" />
+                <TextBlock x:Name="AlgorithmSubtitle" Text="Обход в ширину · BFS" Classes="muted subtitle" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                 <TextBlock x:Name="GraphSummary" Classes="tiny" VerticalAlignment="Center" Margin="0,0,6,0" />
-                <Button x:Name="OpenGraphButton" Classes="small" Content="Открыть JSON" />
-                <Button x:Name="SaveGraphButton" Classes="small" Content="Сохранить JSON" />
+                <Button x:Name="OpenGraphButton" Classes="small" Content="Открыть JSON"
+                        ToolTip.Tip="Загрузить граф из JSON" />
+                <Button x:Name="SaveGraphButton" Classes="small" Content="Сохранить JSON"
+                        ToolTip.Tip="Сохранить граф в JSON" />
             </StackPanel>
         </Grid>
 
@@ -72,28 +74,7 @@
                                     <TextBlock x:Name="StepDescription" FontSize="14" LineHeight="21" TextWrapping="Wrap" />
                                     <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" />
                                     <StackPanel x:Name="TraversalState" Spacing="8" IsVisible="False">
-                                        <TextBlock x:Name="FrontierTitle" Text="Очередь" Classes="h2" />
-                                        <ItemsControl x:Name="FrontierItems">
-                                            <ItemsControl.ItemsPanel>
-                                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-                                            </ItemsControl.ItemsPanel>
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate>
-                                                    <Border Classes="frontierItem" Classes.first="{Binding IsFirst}"
-                                                            Classes.added="{Binding IsNew}" Margin="0,0,8,8" Padding="10,6"
-                                                            MinWidth="56" CornerRadius="8" BorderThickness="1">
-                                                        <StackPanel Spacing="2">
-                                                            <TextBlock Text="{Binding Label}" Classes="mono" FontSize="17"
-                                                                       MaxWidth="136" TextTrimming="CharacterEllipsis"
-                                                                       HorizontalAlignment="Center" ToolTip.Tip="{Binding Label}" />
-                                                            <TextBlock Text="{Binding Caption}" Classes="tiny" IsVisible="{Binding HasCaption}"
-                                                                       HorizontalAlignment="Center" />
-                                                        </StackPanel>
-                                                    </Border>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                        <TextBlock x:Name="FrontierEmpty" Classes="muted" Text="Пусто" IsVisible="False" />
+                                        <controls:TraversalFrontierView x:Name="FrontierView" />
                                         <TextBlock Text="Уже посещены" Classes="tiny" />
                                         <TextBlock x:Name="VisitedOrder" Classes="mono" FontSize="19" TextWrapping="Wrap" />
                                     </StackPanel>

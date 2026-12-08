@@ -6,13 +6,13 @@
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
             <StackPanel Orientation="Horizontal" Spacing="12">
                 <TextBlock Text="Остовное дерево" Classes="h1" />
-                <TextBlock Text="Краскал и Прим" Classes="muted" VerticalAlignment="Center" />
+                <TextBlock Text="Краскал и Прим" Classes="muted subtitle" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                <Button x:Name="LoadGraphButton" Classes="small" Content="Открыть граф" />
-                <Button x:Name="SaveGraphButton" Classes="small" Content="Сохранить граф" />
-                <Button x:Name="LoadTreeButton" Classes="small" Content="Открыть дерево" />
-                <Button x:Name="SaveTreeButton" Classes="small" Content="Сохранить дерево" />
+                <Button x:Name="LoadGraphButton" Classes="small" Content="Открыть JSON"
+                        ToolTip.Tip="Загрузить граф из JSON" />
+                <Button x:Name="SaveGraphButton" Classes="small" Content="Сохранить JSON"
+                        ToolTip.Tip="Сохранить граф в JSON" />
             </StackPanel>
         </Grid>
 
@@ -59,14 +59,14 @@
                 <Grid RowDefinitions="Auto,*" RowSpacing="10">
                     <StackPanel Spacing="8">
                         <Grid ColumnDefinitions="*,*">
-                            <StackPanel Spacing="4" Margin="0,0,5,0">
+                            <StackPanel x:Name="AlgorithmPanel" Spacing="4" Margin="0,0,5,0">
                                 <TextBlock Text="Алгоритм" Classes="tiny" />
                                 <ComboBox HorizontalAlignment="Stretch" x:Name="AlgorithmBox" SelectedIndex="0">
                                     <ComboBoxItem Content="Краскал (Kruskal)" />
                                     <ComboBoxItem Content="Прим (Prim)" />
                                 </ComboBox>
                             </StackPanel>
-                            <StackPanel Grid.Column="1" Spacing="4" Margin="5,0,0,0">
+                            <StackPanel x:Name="PrimStartPanel" Grid.Column="1" Spacing="4" Margin="5,0,0,0">
                                 <TextBlock Text="Старт Прима" Classes="tiny" />
                                 <ComboBox HorizontalAlignment="Stretch" x:Name="StartBox">
                                     <ComboBox.ItemTemplate>
@@ -86,7 +86,7 @@
                     </StackPanel>
                     <TabControl Grid.Row="1" Classes="detailsTabs" Padding="0">
                         <TabItem Header="Рёбра остова">
-                            <Grid RowDefinitions="Auto,Auto,*">
+                            <Grid RowDefinitions="Auto,Auto,*,Auto">
                                 <Grid ColumnDefinitions="*,Auto">
                                     <TextBlock Text="Выбранные рёбра" Classes="sectionTitle" />
                                     <TextBlock x:Name="TreeCountText" Grid.Column="1" Classes="tiny" Text="0 рёбер" />
@@ -111,6 +111,12 @@
                                     </ScrollViewer>
                                 <TextBlock Grid.Row="2" Text="Рёбра появятся по мере построения остова." Classes="muted"
                                            TextWrapping="Wrap" IsVisible="{Binding !#TreeItems.ItemCount}" />
+                                <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="6" Margin="0,6,0,0">
+                                    <Button x:Name="LoadTreeButton" Classes="ghost small" Content="Открыть MST"
+                                            ToolTip.Tip="Загрузить остовное дерево из JSON как граф" />
+                                    <Button x:Name="SaveTreeButton" Classes="ghost small" Content="Сохранить MST"
+                                            ToolTip.Tip="Сохранить текущее остовное дерево в JSON" />
+                                </StackPanel>
                             </Grid>
                         </TabItem>
                         <TabItem Header="Журнал">
