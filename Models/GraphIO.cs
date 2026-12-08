@@ -11,6 +11,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 using GraphLab.Models;
+using Microsoft.VisualBasic.FileIO;
 
 namespace GraphLab.Models;
 
@@ -42,6 +43,8 @@ public sealed class EdgeDto
 
 public static class GraphIO
 {
+    private const string IncidenceCorner = @"V\E";
+
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         WriteIndented = true,
@@ -308,9 +311,106 @@ public static class GraphIO
         return model;
     }
 
+    public static string BuildIncidenceCsv(GraphModel model)
+    {
+        var sb = new StringBuilder(IncidenceCorner);
+        for (int i = 0; i < model.Edges.Count; i++)
+        {
+            sb.Append($",e{i + 1}:");
+            sb.Append(model.Edges[i].Weight.ToString(CultureInfo.InvariantCulture));
+        }
+        sb.AppendLine();
+        foreach (var vertex in model.Nodes)
+        {
+            sb.Append(EscapeCsv(vertex.Label));
+            foreach (var edge in model.Edges)
+            {
+                sb.Append(',');
+                sb.Append(IncidenceValue(edge, vertex.Id, model.Directed));
+            }
+            sb.AppendLine();
+        }
+        return sb.ToString();
+    }
+
+    public static GraphModel ParseIncidenceCsv(string text, bool directed, GraphModel? existing)
+    {
+        using var csv = new TextFieldParser(new StringReader(text.TrimStart('\uFEFF')));
+        csv.SetDelimiters(",", ";");
+        var header = csv.ReadFields();
+        if (header is null || header[0] != IncidenceCorner)
+            throw new InvalidDataException($"Начните CSV матрицы инцидентности с «{IncidenceCorner}».");
+
+        var model = new GraphModel { Directed = directed };
+        var rows = new List<string[]>();
+        while (csv.ReadFields() is { } row)
+        {
+            if (row.Length != header.Length || string.IsNullOrWhiteSpace(row[0]))
+                throw new InvalidDataException($"Строка {rows.Count + 2} должна содержать метку вершины и по одному значению для каждого ребра.");
+            if (rows.Count == 500)
+                throw new InvalidDataException("Слишком большая матрица (максимум 500 вершин).");
+            rows.Add(row);
+            model.AddNode(row[0], 0, 0);
+        }
+
+        GraphLayout.Circle(model);
+        var oldNodes = existing?.Nodes
+            .GroupBy(node => node.Label, StringComparer.CurrentCultureIgnoreCase)
+            .ToDictionary(group => group.Key, group => new Queue<GraphNode>(group), StringComparer.CurrentCultureIgnoreCase);
+        foreach (var node in model.Nodes)
+        {
+            if (oldNodes is null || !oldNodes.TryGetValue(node.Label, out var matches) || !matches.TryDequeue(out var old))
+                continue;
+            node.Id = old.Id;
+            node.X = old.X;
+            node.Y = old.Y;
+        }
+
+        for (int col = 1; col < header.Length; col++)
+        {
+            string[] heading = header[col].Split(':', 2);
+            double weight = 1;
+            if (string.IsNullOrWhiteSpace(heading[0]) || (heading.Length == 2 &&
+                (!TryNumber(heading[1], out weight) || !double.IsFinite(weight) || weight <= 0)))
+                throw new InvalidDataException($"Укажите имя ребра и положительный вес в столбце {col + 1} (например, e1:2).");
+
+            var ends = new List<(Guid Vertex, int Value)>();
+            for (int row = 0; row < rows.Count; row++)
+            {
+                string cell = rows[row][col];
+                if (cell.Length == 0) continue;
+                if (!int.TryParse(cell.Replace('−', '-'), NumberStyles.Integer, CultureInfo.InvariantCulture, out int value) ||
+                    value < (directed ? -1 : 0) || value > 2)
+                    throw new InvalidDataException($"Недопустимое значение «{cell}» в строке {row + 2}, столбце {col + 1}.");
+                if (value != 0) ends.Add((model.Nodes[row].Id, value));
+            }
+
+            if (ends.Count == 1 && ends[0].Value == 2)
+                model.Edges.Add(new GraphEdge { From = ends[0].Vertex, To = ends[0].Vertex, Weight = weight, Capacity = weight });
+            else if (ends.Count == 2 && (directed ? ends[0].Value + ends[1].Value == 0 : ends.All(end => end.Value == 1)))
+            {
+                var (from, to) = ends[1].Value == -1 ? (ends[1].Vertex, ends[0].Vertex) : (ends[0].Vertex, ends[1].Vertex);
+                model.Edges.Add(new GraphEdge { From = from, To = to, Weight = weight, Capacity = weight });
+            }
+            else
+                throw new InvalidDataException($"В столбце «{heading[0]}» укажите {(directed ? "начало (-1) и конец (+1) дуги" : "два конца ребра (1 и 1)")} или одну петлю (2).");
+        }
+
+        return model;
+    }
+
+    internal static int IncidenceValue(GraphEdge edge, Guid vertexId, bool directed)
+    {
+        if (edge.From == edge.To)
+            return edge.From == vertexId ? 2 : 0;
+        if (edge.From == vertexId)
+            return directed ? -1 : 1;
+        return edge.To == vertexId ? 1 : 0;
+    }
+
     private static string EscapeCsv(string value)
     {
-        if (value.Contains(',') || value.Contains('"') || value.Contains('\n'))
+        if (value.Contains(',') || value.Contains(';') || value.Contains('"') || value.Contains('\n') || value.Contains('\r'))
             return "\"" + value.Replace("\"", "\"\"") + "\"";
         return value;
     }

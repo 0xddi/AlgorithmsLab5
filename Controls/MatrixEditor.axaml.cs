@@ -5,6 +5,7 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Threading;
 using GraphLab.Models;
@@ -29,9 +30,11 @@ public partial class MatrixEditor : UserControl
 
         AdjacencyModeButton.Click += (_, _) => SetKind(MatrixKind.Adjacency);
         IncidenceModeButton.Click += (_, _) => SetKind(MatrixKind.Incidence);
+        MatrixScroll.AddHandler(PointerWheelChangedEvent, ScrollMatrix, RoutingStrategies.Tunnel);
     }
 
     public event Action<string>? GraphEdited;
+    public event Action<MatrixKind>? KindChanged;
 
     public MatrixKind Kind => _kind;
 
@@ -45,10 +48,27 @@ public partial class MatrixEditor : UserControl
 
     private void SetKind(MatrixKind kind)
     {
-        _kind = kind;
         AdjacencyModeButton.IsChecked = kind == MatrixKind.Adjacency;
         IncidenceModeButton.IsChecked = kind == MatrixKind.Incidence;
+        if (_kind == kind) return;
+        var previousKind = _kind;
+        _kind = kind;
+        MatrixScroll.Offset = default;
         BuildMatrix();
+        KindChanged?.Invoke(previousKind);
+    }
+
+    private void ScrollMatrix(object? sender, PointerWheelEventArgs e)
+    {
+        var offset = MatrixScroll.Offset;
+        var limit = MatrixScroll.ScrollBarMaximum;
+        bool horizontal = e.KeyModifiers.HasFlag(KeyModifiers.Shift) || e.Delta.X != 0 || limit.Y <= 0;
+        const double wheelStep = 48;
+        var next = horizontal
+            ? offset.WithX(Math.Clamp(offset.X - (e.Delta.X != 0 ? e.Delta.X : e.Delta.Y) * wheelStep, 0, limit.X))
+            : offset.WithY(Math.Clamp(offset.Y - e.Delta.Y * wheelStep, 0, limit.Y));
+        MatrixScroll.Offset = next;
+        e.Handled = true;
     }
 
     private void BuildMatrix()
@@ -113,7 +133,7 @@ public partial class MatrixEditor : UserControl
                 VerticalAlignment = VerticalAlignment.Center
             }
         };
-        ToolTip.SetTip(corner, "Строка — начало ребра, столбец — конец");
+        ToolTip.SetTip(corner, "Строка - начало ребра, столбец - конец");
         AddToGrid(corner, 0, 0);
 
         for (int i = 0; i < n; i++)
@@ -151,10 +171,10 @@ public partial class MatrixEditor : UserControl
 
                 string relation = model.Directed
                     ? $"{from.Label} → {to.Label}"
-                    : $"{from.Label} — {to.Label}";
+                    : $"{from.Label} - {to.Label}";
                 ToolTip.SetTip(cell, value > 0
-                    ? $"{relation}: вес {value:0.##}. Двойной клик — изменить."
-                    : $"{relation}: связи нет. Двойной клик — добавить/изменить вес.");
+                    ? $"{relation}: вес {value:0.##}. Двойной клик - изменить."
+                    : $"{relation}: связи нет. Двойной клик - добавить/изменить вес.");
 
                 var modelRef = model;
                 var fromId = from.Id;
@@ -172,8 +192,8 @@ public partial class MatrixEditor : UserControl
 
         SizeText.Text = $"{n} × {n}";
         KindHint.Text = model.Directed
-            ? "Строка — начало дуги, столбец — конец. Двойной клик по ячейке задаёт вес, 0 удаляет связь. Диагональ — петли."
-            : "Строки и столбцы — вершины. Двойной клик по ячейке задаёт вес, 0 удаляет связь. Диагональ — петли.";
+            ? "Строка - начало дуги, столбец - конец. Двойной клик по ячейке задаёт вес, 0 удаляет связь. Диагональ - петли."
+            : "Строки и столбцы - вершины. Двойной клик по ячейке задаёт вес, 0 удаляет связь. Диагональ - петли.";
         FooterHint.Text = "Изменения сразу отражаются на холсте и сбрасывают построенный обход.";
         FooterHint.Classes.Set("noticeError", false);
     }
@@ -183,9 +203,9 @@ public partial class MatrixEditor : UserControl
         int n = model.Nodes.Count;
         int edgeCount = model.Edges.Count;
         const double rowHeaderWidth = 34;
-        const double columnWidth = 68;
+        const double columnWidth = 76;
         const double headerHeight = 34;
-        const double rowHeight = 34;
+        const double rowHeight = 38;
 
         if (edgeCount == 0)
         {
@@ -216,7 +236,7 @@ public partial class MatrixEditor : UserControl
                 VerticalAlignment = VerticalAlignment.Center
             }
         };
-        ToolTip.SetTip(corner, "Строка — вершина, столбец — ребро");
+        ToolTip.SetTip(corner, "Строка - вершина, столбец - ребро");
         AddToGrid(corner, 0, 0);
 
         for (int i = 0; i < n; i++)
@@ -241,7 +261,7 @@ public partial class MatrixEditor : UserControl
             for (int e = 0; e < edgeCount; e++)
             {
                 var edge = model.Edges[e];
-                int current = IncidenceValue(edge, vertex.Id, model.Directed);
+                int current = GraphIO.IncidenceValue(edge, vertex.Id, model.Directed);
                 int selectedIndex = Array.IndexOf(values, current);
                 if (selectedIndex < 0) selectedIndex = Array.IndexOf(values, 0);
 
@@ -263,7 +283,7 @@ public partial class MatrixEditor : UserControl
                 {
                     if (_building || combo.SelectedIndex < 0) return;
                     int newValue = localValues[combo.SelectedIndex];
-                    int oldValue = IncidenceValue(edgeRef, vertexRef.Id, modelRef.Directed);
+                    int oldValue = GraphIO.IncidenceValue(edgeRef, vertexRef.Id, modelRef.Directed);
                     if (newValue == oldValue) return;
 
                     if (!ApplyIncidenceChange(modelRef, edgeRef, vertexRef, newValue, out string message))
@@ -286,9 +306,9 @@ public partial class MatrixEditor : UserControl
 
         SizeText.Text = $"{n} × {edgeCount}";
         KindHint.Text = model.Directed
-            ? "Столбцы — рёбра. −1 — начало дуги, +1 — конец, 2 — петля, 0 — нет инцидентности; 0 у конца удаляет ребро."
-            : "Столбцы — рёбра. 1 — вершина инцидентна ребру (второй конец может замениться), 2 — петля, 0 у конца удаляет ребро.";
-        FooterHint.Text = "Выберите значение в ячейке — ребро сразу изменится на холсте.";
+            ? "Столбцы - рёбра. −1 - начало дуги, +1 - конец, 2 - петля, 0 - нет инцидентности; 0 у конца удаляет ребро."
+            : "Столбцы - рёбра. 1 - вершина инцидентна ребру (второй конец может замениться), 2 - петля, 0 у конца удаляет ребро.";
+        FooterHint.Text = "Выберите значение в ячейке, чтобы изменить ребро на холсте.";
         FooterHint.Classes.Set("noticeError", false);
     }
 
@@ -309,7 +329,7 @@ public partial class MatrixEditor : UserControl
         string to = model.FindNode(edge.To)?.Label ?? "?";
         string label = edge.From == edge.To
             ? $"{from}↺"
-            : model.Directed ? $"{from}→{to}" : $"{from}—{to}";
+            : model.Directed ? $"{from}→{to}" : $"{from}-{to}";
         var panel = new StackPanel
         {
             Spacing = 0,
@@ -352,25 +372,12 @@ public partial class MatrixEditor : UserControl
                 (e.From == a && e.To == b) || (e.From == b && e.To == a));
     }
 
-    private static int IncidenceValue(GraphEdge edge, Guid vertexId, bool directed)
-    {
-        if (edge.From == edge.To)
-            return edge.From == vertexId ? 2 : 0;
-        if (directed)
-        {
-            if (edge.From == vertexId) return -1;
-            if (edge.To == vertexId) return 1;
-            return 0;
-        }
-        return edge.From == vertexId || edge.To == vertexId ? 1 : 0;
-    }
-
     private static string EdgeName(GraphModel model, GraphEdge edge)
     {
         string from = model.FindNode(edge.From)?.Label ?? "?";
         string to = model.FindNode(edge.To)?.Label ?? "?";
         if (edge.From == edge.To) return $"{from}↺";
-        return model.Directed ? $"{from}→{to}" : $"{from}—{to}";
+        return model.Directed ? $"{from}→{to}" : $"{from}-{to}";
     }
 
     private void BeginAdjacencyEdit(Border cell, TextBlock display, GraphModel model,
@@ -415,7 +422,7 @@ public partial class MatrixEditor : UserControl
 
             string from = model.FindNode(fromId)?.Label ?? "?";
             string to = model.FindNode(toId)?.Label ?? "?";
-            string relation = model.Directed ? $"{from} → {to}" : $"{from} — {to}";
+            string relation = model.Directed ? $"{from} → {to}" : $"{from} - {to}";
             var edge = FindAdjacencyEdge(model, fromId, toId);
 
             if (value <= 0)

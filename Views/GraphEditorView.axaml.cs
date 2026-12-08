@@ -15,6 +15,7 @@ namespace GraphLab.Views;
 public partial class GraphEditorView : UserControl
 {
     private readonly PlaybackEngine _engine;
+    private readonly Dictionary<MatrixKind, string> _csvDrafts = new();
     private TraversalResult? _result;
     private bool _ready;
     private bool _refreshingSelectors;
@@ -30,6 +31,11 @@ public partial class GraphEditorView : UserControl
         Toolbar.Attach(GraphCanvas, GraphValueKind.Weight, showDirected: true);
         Inspector.Attach(GraphCanvas, GraphValueKind.Weight);
         MatrixView.GraphEdited += OnMatrixEdited;
+        MatrixView.KindChanged += previousKind =>
+        {
+            _csvDrafts[previousKind] = MatrixBox.Text ?? "";
+            UpdateMatrixCsv();
+        };
 
         GraphCanvas.GraphEdited += OnGraphEdited;
         GraphCanvas.StatusMessage += message => CanvasHint.Text = message;
@@ -108,9 +114,9 @@ public partial class GraphEditorView : UserControl
 
     private void UpdateMatrix()
     {
+        _csvDrafts.Clear();
         if (GraphCanvas.Model is { } model)
         {
-            MatrixBox.Text = GraphIO.BuildAdjacencyCsv(model);
             GraphSummary.Text = $"Вершины: {model.Nodes.Count} · Рёбра: {model.Edges.Count}";
             MatrixView.SetModel(model);
         }
@@ -118,6 +124,25 @@ public partial class GraphEditorView : UserControl
         {
             MatrixView.SetModel(null);
         }
+        UpdateMatrixCsv();
+    }
+
+    private bool IsIncidenceMode => MatrixView.Kind == MatrixKind.Incidence;
+
+    private string MatrixName => IsIncidenceMode ? "матрицы инцидентности" : "матрицы смежности";
+
+    private void UpdateMatrixCsv()
+    {
+        CsvEditor.Header = $"CSV-редактор {MatrixName}";
+        MatrixBox.PlaceholderText = $"CSV {MatrixName}";
+        Avalonia.Automation.AutomationProperties.SetName(MatrixBox, $"CSV {MatrixName}");
+        ToolTip.SetTip(MatrixBox, IsIncidenceMode
+            ? @"Начните с V\E. В первой строке перечислите рёбра. Например, e1:5 задаёт ребро весом 5. Если вес опущен, используется 1."
+            : null);
+        MatrixBox.Text = _csvDrafts.GetValueOrDefault(MatrixView.Kind) ??
+            (GraphCanvas.Model is { } model
+                ? IsIncidenceMode ? GraphIO.BuildIncidenceCsv(model) : GraphIO.BuildAdjacencyCsv(model)
+                : "");
     }
 
     private void OnMatrixEdited(string message)
@@ -272,10 +297,13 @@ public partial class GraphEditorView : UserControl
 
     private void ApplyMatrix()
     {
-        if (GraphCanvas.Model is null) return;
+        if (GraphCanvas.Model is not { } current) return;
         try
         {
-            var model = GraphIO.ParseAdjacencyCsv(MatrixBox.Text ?? "", GraphCanvas.Model.Directed, GraphCanvas.Model);
+            string csv = MatrixBox.Text ?? "";
+            var model = IsIncidenceMode
+                ? GraphIO.ParseIncidenceCsv(csv, current.Directed, current)
+                : GraphIO.ParseAdjacencyCsv(csv, current.Directed, current);
             SetGraph(model, autoBuild: true,
                 $"Матрица применена: {model.Nodes.Count} вершин, {model.Edges.Count} рёбер.");
             GraphCanvas.MarkUnsaved();
@@ -292,7 +320,7 @@ public partial class GraphEditorView : UserControl
     {
         try
         {
-            var text = await GraphIO.LoadTextAsync(this, "Импорт матрицы смежности", "csv");
+            var text = await GraphIO.LoadTextAsync(this, $"Импорт {MatrixName}", "csv");
             if (text is null) return;
             MatrixBox.Text = text;
             ApplyMatrix();
@@ -307,8 +335,8 @@ public partial class GraphEditorView : UserControl
     {
         try
         {
-            bool saved = await GraphIO.SaveTextAsync(this, "Экспорт матрицы смежности",
-                "adjacency.csv", "csv", MatrixBox.Text ?? "");
+            bool saved = await GraphIO.SaveTextAsync(this, $"Экспорт {MatrixName}",
+                IsIncidenceMode ? "incidence.csv" : "adjacency.csv", "csv", MatrixBox.Text ?? "");
             if (saved) ShowNotice("Матрица сохранена в CSV-файл.");
         }
         catch (Exception ex)

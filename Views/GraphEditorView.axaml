@@ -111,7 +111,7 @@
                         <TabItem Header="Матрица">
                             <Grid RowDefinitions="*,Auto" Margin="0,5,0,0" RowSpacing="6">
                                 <controls:MatrixEditor x:Name="MatrixView" />
-                                <Expander Grid.Row="1" Header="CSV-редактор матрицы смежности" FontSize="12"
+                                <Expander Grid.Row="1" x:Name="CsvEditor" FontSize="12"
                                           IsExpanded="False">
                                     <Grid RowDefinitions="Auto,Auto" RowSpacing="5" Margin="0,5,0,0">
                                         <TextBox x:Name="MatrixBox" AcceptsReturn="True" TextWrapping="NoWrap"
@@ -119,8 +119,7 @@
                                                  FontFamily="Cascadia Mono,Consolas,monospace" FontSize="12"
                                                  HorizontalContentAlignment="Left" VerticalContentAlignment="Top"
                                                  ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                                                 PlaceholderText="Матрица смежности в формате CSV"
-                                                 AutomationProperties.Name="Матрица смежности CSV" />
+                                                 ScrollViewer.VerticalScrollBarVisibility="Auto" />
                                         <WrapPanel Grid.Row="1" ItemSpacing="6">
                                             <Button x:Name="ApplyMatrixButton" Classes="primary small" Content="Применить CSV" />
                                             <Button x:Name="ImportCsvButton" Classes="ghost small" Content="Импорт CSV" />
@@ -134,7 +133,14 @@
                             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                                 <StackPanel Spacing="8">
                                     <TextBlock Text="Как работает алгоритм" Classes="h2" />
-                                    <TextBlock Text="BFS добавляет найденных соседей в очередь и посещает вершины слоями. DFS хранит путь в стеке и возвращается назад, когда непосещённых соседей больше нет. Порядок просмотра соседей можно задать по меткам или по весу рёбер."
+                                    <TextBlock Text="BFS добавляет найденных соседей в очередь и посещает вершины слоями. DFS хранит путь в стеке и возвращается назад, когда непосещённых соседей больше нет."
+                                               TextWrapping="Wrap" LineHeight="20" />
+                                    <TextBlock Text="Порядок соседей" Classes="sectionTitle" />
+                                    <TextBlock Text="По меткам - соседи текущей вершины проверяются по алфавиту их меток, без учёта регистра. При одинаковых метках первым идёт сосед с меньшим весом ребра."
+                                               TextWrapping="Wrap" LineHeight="20" />
+                                    <TextBlock Text="По весу - соседи проверяются от меньшего веса ребра к большему. При равных весах порядок определяют метки соседей."
+                                               TextWrapping="Wrap" LineHeight="20" />
+                                    <TextBlock Text="Например, из B можно перейти в A по ребру весом 4 и в D по ребру весом 2. По меткам сначала проверяется A, по весу - D."
                                                TextWrapping="Wrap" LineHeight="20" />
                                 </StackPanel>
                             </ScrollViewer>
