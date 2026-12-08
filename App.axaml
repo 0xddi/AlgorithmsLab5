@@ -58,6 +58,10 @@
         <Style Selector="TextBlock.muted">
             <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
         </Style>
+        <Style Selector="TextBlock.subtitle">
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+            <Setter Property="Margin" Value="0,0,0,3" />
+        </Style>
         <Style Selector="TextBlock.accent">
             <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
         </Style>

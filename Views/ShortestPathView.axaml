@@ -6,7 +6,7 @@
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
             <StackPanel Orientation="Horizontal" Spacing="12">
                 <TextBlock Text="Кратчайший путь" Classes="h1" />
-                <TextBlock Text="Алгоритм Дейкстры" Classes="muted" VerticalAlignment="Center" />
+                <TextBlock Text="Алгоритм Дейкстры" Classes="muted subtitle" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                 <Button x:Name="LoadGraphButton" Classes="small" Content="Открыть граф" />

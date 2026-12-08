@@ -6,7 +6,7 @@
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
             <StackPanel Orientation="Horizontal" Spacing="12">
                 <TextBlock Text="Редактор графов" Classes="h1" />
-                <TextBlock x:Name="AlgorithmSubtitle" Text="Обход в ширину · BFS" Classes="muted" VerticalAlignment="Center" />
+                <TextBlock x:Name="AlgorithmSubtitle" Text="Обход в ширину · BFS" Classes="muted subtitle" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                 <TextBlock x:Name="GraphSummary" Classes="tiny" VerticalAlignment="Center" Margin="0,0,6,0" />
