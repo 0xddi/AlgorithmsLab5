@@ -80,7 +80,7 @@
                     </StackPanel>
                     <TabControl Grid.Row="1" Classes="detailsTabs" Padding="0">
                         <TabItem Header="Расстояния">
-                            <Grid RowDefinitions="Auto,Auto,*">
+                            <Grid RowDefinitions="Auto,Auto,*,Auto">
                                 <Grid ColumnDefinitions="*,Auto">
                                     <TextBlock Text="Состояние вершин" Classes="sectionTitle" />
                                     <TextBlock x:Name="TableInfo" Grid.Column="1" Classes="tiny" Text="нет данных" />
@@ -92,19 +92,45 @@
                                     <TextBlock Grid.Column="3" Text="Статус" Classes="tiny" Foreground="{DynamicResource TextMutedBrush}" />
                                 </Grid>
                                 <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                                        <ItemsControl x:Name="DistanceItems">
+                                    <ItemsControl x:Name="DistanceItems">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid ColumnDefinitions="0.8*,0.7*,0.8*,1.5*" Height="27" Margin="0,3">
+                                                    <TextBlock Text="{Binding A}" Classes="mono" FontSize="12" VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding B}" Classes="mono" FontSize="{Binding BFontSize}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="2" Text="{Binding C, TargetNullValue=-}" Classes="mono" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="3" Text="{Binding D}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                                <StackPanel Grid.Row="3" x:Name="PathDetails" IsVisible="False" Margin="0,12,0,4" Spacing="4">
+                                    <TextBlock Text="Сохранённые предшественники" Classes="sectionTitle" />
+                                    <Grid ColumnDefinitions="*,1.5*,1.2*">
+                                        <TextBlock Text="Вершина" Classes="tiny" />
+                                        <TextBlock Grid.Column="1" Text="Предшественник" Classes="tiny" />
+                                        <TextBlock Grid.Column="2" Text="Изменение" Classes="tiny" />
+                                    </Grid>
+                                    <TextBlock x:Name="PredecessorEmpty" Text="Пока нет записей." Classes="tiny" />
+                                    <ScrollViewer MaxHeight="100" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                        <ItemsControl x:Name="PredecessorItems">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
-                                                    <Grid ColumnDefinitions="0.8*,0.7*,0.8*,1.5*" Height="27" Margin="0,3">
-                                                        <TextBlock Text="{Binding A}" Classes="mono" FontSize="12" VerticalAlignment="Center" />
-                                                        <TextBlock Grid.Column="1" Text="{Binding B}" Classes="mono" FontSize="{Binding BFontSize}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
-                                                        <TextBlock Grid.Column="2" Text="{Binding C}" Classes="mono" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
-                                                        <TextBlock Grid.Column="3" Text="{Binding D}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                    <Grid ColumnDefinitions="*,1.5*,1.2*" Margin="0,2">
+                                                        <TextBlock Text="{Binding A}" Classes="mono" FontSize="12" TextWrapping="Wrap" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding C}" Classes="mono" FontSize="12" TextWrapping="Wrap" />
+                                                        <TextBlock Grid.Column="2" Text="{Binding PredecessorChange}" Classes="tiny accent" TextWrapping="Wrap" />
                                                     </Grid>
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
                                     </ScrollViewer>
+                                    <StackPanel x:Name="ReconstructionPanel" IsVisible="False" Margin="0,4,0,0" Spacing="4">
+                                        <TextBlock Text="Порядок восстановления от цели к старту" Classes="sectionTitle" TextWrapping="Wrap" />
+                                        <TextBlock x:Name="ReconstructionText" Classes="mono" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </StackPanel>
                             </Grid>
                         </TabItem>
                         <TabItem Header="Журнал">
@@ -119,8 +145,26 @@
                             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                                 <StackPanel Spacing="8">
                                     <TextBlock Text="Как работает алгоритм" Classes="h2" />
-                                    <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="21"
-                                               Text="Алгоритм поддерживает для каждой вершины текущую оценку расстояния d(v) и предыдущую вершину на лучшем известном пути. На каждом шаге выбирается незафиксированная вершина с минимальным d, её расстояние окончательно фиксируется, а все исходящие рёбра ослабляются: если d(u) + w(u,v) &lt; d(v), оценка обновляется. Когда цель зафиксирована, путь восстанавливается по ссылкам на предыдущие вершины. Алгоритм требует неотрицательных весов. Сложность - O(V²), с двоичной кучей - O((V+E) log V)." />
+                                    <TextBlock Text="Алгоритм Дейкстры находит путь с наименьшей суммой весов рёбер. Для каждой вершины v он хранит оценку d(v), то есть длину лучшего известного пути от старта, и предшественника prev(v), то есть предыдущую вершину на этом пути."
+                                               TextWrapping="Wrap" LineHeight="21" />
+                                    <TextBlock Text="1. Ставим расстояние до старта равным 0, а до остальных вершин равным ∞, потому что пути до них пока неизвестны."
+                                               TextWrapping="Wrap" LineHeight="21" />
+                                    <TextBlock Text="2. Выбираем ещё не обработанную вершину u с наименьшей конечной оценкой и фиксируем её расстояние. Путь через другую необработанную вершину начинается с расстояния не меньше d(u), а неотрицательные веса оставшихся рёбер не могут уменьшить его."
+                                               TextWrapping="Wrap" LineHeight="21" />
+                                    <TextBlock Text="3. Для каждого ещё не зафиксированного соседа v проверяем путь через u. Если d(u) + вес ребра u → v &lt; d(v), обновляем оценку d(v) и записываем prev(v) = u. Эта проверка называется релаксацией ребра."
+                                               TextWrapping="Wrap" LineHeight="21" />
+                                    <TextBlock Text="4. Повторяем выбор, пока расстояние до цели не будет зафиксировано. Если конечных оценок у необработанных вершин больше нет, а цель ещё не зафиксирована, пути нет."
+                                               TextWrapping="Wrap" LineHeight="21" />
+                                    <TextBlock Text="Как восстанавливается путь" Classes="sectionTitle" />
+                                    <TextBlock Text="Начинаем с цели и переходим по предшественникам, пока не дойдём до старта. Вместе с каждой вершиной запоминаем ребро, по которому в неё пришли. Затем разворачиваем список вершин, чтобы получить маршрут от старта к цели."
+                                               TextWrapping="Wrap" LineHeight="21" />
+                                    <TextBlock Text="Применимость и сложность" Classes="sectionTitle" />
+                                    <TextBlock Text="Алгоритму нужны неотрицательные веса. Путь существует, если цель достижима из старта."
+                                               TextWrapping="Wrap" LineHeight="21" />
+                                    <TextBlock Text="Линейный выбор вершины занимает O(V²) суммарно. При списках смежности обработка рёбер добавляет O(E), где V - число вершин, E - число рёбер. Для поиска соседей перебираются все рёбра графа. Найденные соседи проверяются по меткам, а данные журнала собираются отдельно."
+                                               TextWrapping="Wrap" LineHeight="21" />
+                                    <TextBlock Text="Устойчивость сортировки к поиску пути неприменима. При равных оценках вершина выбирается по метке. Путь той же длины сохраняет прежнего предшественника, поэтому при нескольких кратчайших маршрутах программа показывает один из них."
+                                               TextWrapping="Wrap" LineHeight="21" />
                                 </StackPanel>
                             </ScrollViewer>
                         </TabItem>

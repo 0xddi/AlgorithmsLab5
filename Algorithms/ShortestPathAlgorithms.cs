@@ -60,7 +60,7 @@ public static class ShortestPathAlgorithms
             return set;
         }
 
-        List<TableRow> Table()
+        List<TableRow> Table(Guid? changedVertex = null, string? predecessorChange = null)
         {
             return graph.Nodes
                 .OrderBy(x => x.Label, StringComparer.CurrentCultureIgnoreCase)
@@ -75,8 +75,9 @@ public static class ShortestPathAlgorithms
                         A = node.Label,
                         B = DistText(d),
                         BFontSize = double.IsPositiveInfinity(d) ? 17 : 13,
-                        C = prev.TryGetValue(node.Id, out var p) ? Label(p.Node) : "—",
-                        D = status
+                        C = prev.TryGetValue(node.Id, out var p) ? Label(p.Node) : null,
+                        D = status,
+                        PredecessorChange = node.Id == changedVertex ? predecessorChange : null
                     };
                 }).ToList();
         }
@@ -132,15 +133,17 @@ public static class ShortestPathAlgorithms
             };
 
             bool isTarget = u == target.Id;
+            string selectionReason = $"У вершины {uNode.Label} наименьшая конечная оценка d = {dist[u]:0.##} среди незафиксированных. При равных оценках порядок определяют метки.";
             result.Steps.Add(new AlgorithmStep
             {
                 Title = isTarget ? $"Цель {uNode.Label} достигнута" : $"Выбрана вершина {uNode.Label}",
                 Description = isTarget
-                    ? $"Вершина {uNode.Label} имеет минимальную оценку d = {dist[u]:0.##} среди всех незафиксированных. Так как все веса неотрицательны, короче путь до неё уже не станет - цель достигнута."
-                    : $"Среди незафиксированных вершин минимальную оценку имеет {uNode.Label}: d = {dist[u]:0.##}. Фиксируем это расстояние и ослабляем все исходящие из неё рёбра.",
+                    ? $"{selectionReason} Веса неотрицательны, поэтому оценка цели окончательная."
+                    : $"{selectionReason} Фиксируем расстояние и проверяем, улучшит ли путь через эту вершину оценки её незафиксированных соседей.",
                 Hint = isTarget ? "Путь найден, восстанавливаем маршрут" : $"Текущая вершина: {uNode.Label}",
                 Metrics = isTarget ? $"d({uNode.Label}) = {dist[u]:0.##}" : $"Текущая вершина: {uNode.Label}",
                 Visual = selectVisual,
+                ReconstructionOrder = isTarget ? target.Label : null,
                 Table = Table()
             });
 
@@ -161,8 +164,12 @@ public static class ShortestPathAlgorithms
                 double old = dist[v.Id];
                 double candidate = dist[u] + edge.Weight;
                 bool improved = candidate < old - 1e-9;
+                string? predecessorChange = null;
                 if (improved)
                 {
+                    predecessorChange = prev.TryGetValue(v.Id, out var previous)
+                        ? $"{Label(previous.Node)} → {uNode.Label}"
+                        : "Записан";
                     dist[v.Id] = candidate;
                     prev[v.Id] = (u, edge);
                 }
@@ -187,29 +194,56 @@ public static class ShortestPathAlgorithms
                     Title = improved ? $"Улучшение d({v.Label})" : $"Без изменений для {v.Label}",
                     Description = improved
                         ? $"Ребро {uNode.Label}-{v.Label} (вес {edge.Weight:0.##}): d({uNode.Label}) + {edge.Weight:0.##} = {candidate:0.##} < {DistText(old)}. Обновляем расстояние до {v.Label} и запоминаем предыдущую вершину {uNode.Label}."
-                        : $"Ребро {uNode.Label}-{v.Label} (вес {edge.Weight:0.##}): новый вариант {candidate:0.##} не меньше уже известного {DistText(old)}. Расстояние не меняется.",
+                        : $"Ребро {uNode.Label}-{v.Label} (вес {edge.Weight:0.##}): новый вариант {candidate:0.##} не даёт улучшения относительно {DistText(old)}. Сохраняем оценку и прежнего предшественника.",
                     Hint = improved ? $"d({v.Label}) = {dist[v.Id]:0.##}" : $"d({v.Label}) остаётся {DistText(dist[v.Id])}",
                     Metrics = $"Текущая вершина: {uNode.Label} · обработано {finalized.Count} / {n}",
                     Visual = visual,
-                    Table = Table()
+                    Table = Table(v.Id, predecessorChange)
                 });
             }
         }
 
         if (found)
         {
-            var path = new List<Guid>();
+            var path = new List<Guid> { target.Id };
             var pathEdges = new HashSet<Guid>();
+            var particlePath = new List<(Guid EdgeId, Guid From)>();
             var cur = target.Id;
-            path.Add(cur);
+            string reconstructionOrder = target.Label;
+            var finalTable = Table();
+            var finalBadges = Badges();
             while (cur != start.Id)
             {
                 var (prevNode, edge) = prev[cur];
+                string currentLabel = Label(cur);
+                string previousLabel = Label(prevNode);
                 pathEdges.Add(edge.Id);
+                particlePath.Add((edge.Id, prevNode));
                 path.Add(prevNode);
+                reconstructionOrder += $" → {previousLabel}";
+                result.Steps.Add(new AlgorithmStep
+                {
+                    Title = $"Восстановление: {currentLabel} → {previousLabel}",
+                    Description = $"У вершины {currentLabel} предшественник {previousLabel}. Добавляем {previousLabel} к цепочке восстановления.",
+                    Hint = $"От цели к старту: {reconstructionOrder}",
+                    Metrics = $"Длина кратчайшего пути: {dist[target.Id]:0.##}",
+                    Visual = new StepVisual
+                    {
+                        ActiveNodes = new HashSet<Guid> { prevNode },
+                        PathNodes = new HashSet<Guid>(path),
+                        PathEdges = new HashSet<Guid>(pathEdges),
+                        ParticlePath = Array.Empty<(Guid EdgeId, Guid From)>(),
+                        VisitedNodes = finalized,
+                        NodeTags = tags,
+                        NodeBadges = finalBadges
+                    },
+                    ReconstructionOrder = reconstructionOrder,
+                    Table = finalTable
+                });
                 cur = prevNode;
             }
             path.Reverse();
+            particlePath.Reverse();
 
             result.Found = true;
             result.Distance = dist[target.Id];
@@ -220,19 +254,21 @@ public static class ShortestPathAlgorithms
             {
                 PathNodes = new HashSet<Guid>(path),
                 PathEdges = new HashSet<Guid>(pathEdges),
+                ParticlePath = particlePath,
                 VisitedNodes = new HashSet<Guid>(finalized),
                 NodeTags = new Dictionary<Guid, string>(tags),
-                NodeBadges = Badges()
+                NodeBadges = finalBadges
             };
             string pathText = string.Join(" → ", path.Select(Label));
             result.Steps.Add(new AlgorithmStep
             {
                 Title = "Кратчайший путь найден",
-                Description = $"Восстанавливаем путь по массиву предыдущих вершин: {pathText}. Суммарная длина = {result.Distance:0.##}. Маршрут выделен бирюзовым, по его рёбрам бегут светящиеся частицы.",
+                Description = $"Цепочка предшественников довела до старта. Разворачиваем её и получаем маршрут {pathText} длиной {result.Distance:0.##}.",
                 Hint = pathText,
                 Metrics = $"Длина кратчайшего пути: {result.Distance:0.##}",
                 Visual = pathVisual,
-                Table = Table()
+                ReconstructionOrder = reconstructionOrder,
+                Table = finalTable
             });
         }
         else
@@ -244,7 +280,7 @@ public static class ShortestPathAlgorithms
             result.Steps.Add(new AlgorithmStep
             {
                 Title = "Путь не существует",
-                Description = $"Очередь пуста, но вершина {target.Label} так и не была достигнута. Из {start.Label} достижимы вершины: {string.Join(", ", reachable.Select(Label))}. Между стартом и целью нет пути.",
+                Description = $"Среди незафиксированных вершин больше нет конечных оценок. Цель {target.Label} так и не достигнута. Из {start.Label} достижимы вершины: {string.Join(", ", reachable.Select(Label))}.",
                 Hint = "Путь не существует",
                 Metrics = "Кратчайший путь не найден",
                 Visual = new StepVisual

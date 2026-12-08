@@ -4,6 +4,7 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 using GraphLab.Algorithms;
 using GraphLab.Controls;
 using GraphLab.Models;
@@ -23,6 +24,7 @@ public partial class ShortestPathView : UserControl
         InitializeComponent();
 
         _engine = new PlaybackEngine(ApplyStep);
+        _engine.Changed += UpdatePathDetails;
         Playback.Attach(_engine);
 
         Toolbar.Attach(GraphCanvas, GraphValueKind.Weight, showDirected: true);
@@ -164,6 +166,18 @@ public partial class ShortestPathView : UserControl
         DistanceItems.ItemsSource = step.Table;
         int fixedCount = step.Table.Count(row => row.D == "зафиксирована");
         TableInfo.Text = step.Table.Count == 0 ? "нет данных" : $"{fixedCount} / {step.Table.Count} зафиксировано";
+        var predecessors = step.Table.Where(row => row.C is not null).ToList();
+        PredecessorItems.ItemsSource = predecessors;
+        PredecessorEmpty.IsVisible = predecessors.Count == 0;
+        int changedRow = predecessors.FindIndex(row => row.PredecessorChange is not null);
+        if (changedRow >= 0)
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (_engine.Current == step)
+                    PredecessorItems.ContainerFromIndex(changedRow)?.BringIntoView();
+            }, DispatcherPriority.Loaded);
+        }
 
         var entries = new List<string>();
         for (int i = 0; i <= index; i++)
@@ -175,6 +189,15 @@ public partial class ShortestPathView : UserControl
 
         if (!string.IsNullOrWhiteSpace(step.Hint)) CanvasHint.Text = step.Hint;
         if (!string.IsNullOrWhiteSpace(step.Metrics)) ResultText.Text = step.Metrics;
+    }
+
+    private void UpdatePathDetails()
+    {
+        var step = _engine.Current;
+        PathDetails.IsVisible = step is not null;
+        var order = step?.ReconstructionOrder;
+        ReconstructionText.Text = order;
+        ReconstructionPanel.IsVisible = order is not null;
     }
 
     private void OnGraphEdited(string message)

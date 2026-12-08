@@ -148,7 +148,7 @@ public static class SpanningTreeAlgorithms
                 result.Steps.Add(new AlgorithmStep
                 {
                     Title = $"Добавлено ребро {EdgeName(graph, edge)}",
-                    Description = $"Рассматриваем ребро {EdgeName(graph, edge)} с весом {edge.Weight:0.##}. Вершины находятся в разных компонентах {componentA} и {componentB}, поэтому ребро не создаёт цикл. Включаем его в дерево и объединяем компоненты. Суммарный вес: {total:0.##}.",
+                    Description = $"Ребро {EdgeName(graph, edge)} с весом {edge.Weight:0.##} идёт следующим в списке, отсортированном по {(maximum ? "убыванию" : "возрастанию")} веса. Оно соединяет разные компоненты {componentA} и {componentB}, поэтому включаем его и объединяем компоненты. Суммарный вес равен {total:0.##}.",
                     Hint = $"В дереве {treeEdges.Count} из {n - 1} рёбер",
                     Metrics = $"Суммарный вес: {total:0.##} · рёбер: {treeEdges.Count} / {n - 1}",
                     Visual = visual,
@@ -160,7 +160,7 @@ public static class SpanningTreeAlgorithms
                 result.Steps.Add(new AlgorithmStep
                 {
                     Title = $"Пропущено ребро {EdgeName(graph, edge)}",
-                    Description = $"Ребро {EdgeName(graph, edge)} с весом {edge.Weight:0.##} соединяет вершины одной компоненты {componentA}, поэтому образует цикл. По правилу Краскала такое ребро пропускается.",
+                    Description = $"Следующее ребро в порядке весов - {EdgeName(graph, edge)} (вес {edge.Weight:0.##}). Оба конца уже соединены путём в компоненте {componentA}. Пропускаем ребро, иначе оно замкнёт цикл.",
                     Hint = $"В дереве {treeEdges.Count} из {n - 1} рёбер",
                     Metrics = $"Суммарный вес: {total:0.##} · рёбер: {treeEdges.Count} / {n - 1}",
                     Visual = new StepVisual
@@ -257,7 +257,11 @@ public static class SpanningTreeAlgorithms
                 : candidates.OrderBy(e => e.Weight).ThenBy(e => Label(graph, e.From)).First();
 
             var outside = visited.Contains(chosen.From) ? chosen.To : chosen.From;
+            var inside = outside == chosen.From ? chosen.To : chosen.From;
             var outsideNode = graph.FindNode(outside)!;
+            string tieReason = candidates.Count(e => e.Weight == chosen.Weight) > 1
+                ? " При равном весе сравниваем метки первых концов рёбер. Если метки совпадают, берём первое ребро в порядке графа."
+                : "";
             visited.Add(outside);
             order++;
             badges[outside] = $"#{order}";
@@ -282,7 +286,7 @@ public static class SpanningTreeAlgorithms
             result.Steps.Add(new AlgorithmStep
             {
                 Title = $"Добавлена вершина {outsideNode.Label}",
-                Description = $"Рёбра разреза: {candidateText}. Выбираем {(maximum ? "максимальное" : "минимальное")} ребро {EdgeName(graph, chosen)} весом {chosen.Weight:0.##}; вершина {outsideNode.Label} подключается к дереву. Суммарный вес: {total:0.##}.",
+                Description = $"Рёбра на границе дерева: {candidateText}. Берём {EdgeName(graph, chosen)} с {(maximum ? "наибольшим" : "наименьшим")} весом {chosen.Weight:0.##}.{tieReason} Вершина {Label(graph, inside)} уже в дереве, а {outsideNode.Label} ещё снаружи. Подключаем {outsideNode.Label}. Суммарный вес равен {total:0.##}.",
                 Hint = $"Дерево: {string.Join(", ", visited.Select(id => Label(graph, id)))}",
                 Metrics = $"Суммарный вес: {total:0.##} · вершин: {visited.Count} / {n}",
                 Visual = visual,
@@ -305,7 +309,7 @@ public static class SpanningTreeAlgorithms
             Title = "Прим завершён",
             Description = spanning
                 ? $"Построено остовное дерево из {treeEdges.Count} рёбер. Суммарный вес: {total:0.##}."
-                : $"Граф несвязный: из {start.Label} достижимо только {visited.Count} из {n} вершин. Получен остовный лес, суммарный вес {total:0.##}.",
+                : $"Рёбер из дерева наружу больше нет. Из {start.Label} достижимо только {visited.Count} из {n} вершин. Построено дерево этой компоненты с весом {total:0.##}.",
             Hint = "Готово",
             Metrics = $"Суммарный вес: {total:0.##} · рёбер: {treeEdges.Count} · компонент: {result.Components}",
             Visual = finalVisual,
